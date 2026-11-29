@@ -32,3 +32,21 @@ test("home preserves ice first, three models, and no fabricated buyer quotes", a
   assert.ok(html.indexOf("hero-ice") < html.indexOf("hero-carousel"));
   assert.doesNotMatch(html, /Joko|Maria|David|Rp\s*[\d.,]+/);
 });
+
+test("footer and contact card distinguish purchasing from after-sales in every language", async () => {
+  for (const [locale, sales, service] of [
+    ["zh", "采购热线", "售后专员"],
+    ["en", "Purchasing hotline", "After-sales specialist"],
+    ["id", "Hotline pembelian", "Spesialis purnajual"],
+  ] as const) {
+    const html = await renderPage({ locale, page: "contact", id: "" });
+    const footer = html.slice(html.indexOf("<footer"));
+    const card = html.slice(html.indexOf('class="contact-card"'), html.indexOf('class="plain-contact"'));
+    for (const section of [footer, card]) {
+      assert.ok(section.includes(sales + " · WhatsApp"));
+      assert.ok(section.includes(service + " · WhatsApp"));
+      assert.match(section, /data-action="wa"[^>]*>[^<]*0852-8100-8881/);
+      assert.match(section, /data-action="service-wa"[^>]*>[^<]*0852-1003-2851/);
+    }
+  }
+});

@@ -53,11 +53,24 @@ const SOCIAL_LINKS = [
 const HERO_MODELS = ["es12b", "es48b", "es200f"];
 const CONTACT = {
   sales: "6285281008881",
+  service: "6285210032851",
   director: "62812806661",
   email: "nianze1010@gmail.com",
   address:
     "Gading Kirana Utara Blok A13 No. 33, RT.18/RW.8, Kelapa Gading Barat, Jakarta Utara 14240",
 };
+function hotlineLabel(role) {
+  return role === "service"
+    ? T("售后专员", "After-sales specialist", "Spesialis purnajual")
+    : T("采购热线", "Purchasing hotline", "Hotline pembelian");
+}
+function hotlineNumber(role) {
+  return CONTACT[role].replace(/^62(\d{3})(\d{4})(\d{4})$/, "0$1-$2-$3");
+}
+function hotlineButton(role) {
+  const action = role === "service" ? "service-wa" : "wa";
+  return `<button data-action="${action}">${hotlineLabel(role)} · WhatsApp ${hotlineNumber(role)}</button>`;
+}
 const NAV = [
   ["home", ["首页", "Home", "Beranda"]],
   ["products", ["产品中心", "Products", "Produk"]],
@@ -401,10 +414,10 @@ function header() {
   return { topbar, header };
 }
 function footer() {
-  return `<footer class="footer"><div class="wrap"><div class="footer-top"><div>${logo()}<p class="footer-desc">${T("从家庭日常用冰到门店集中供冰，提供制冰设备、采购咨询与使用支持。", "Ice makers, purchasing advice and product support for homes, businesses and central ice supply.", "Mesin es, konsultasi pembelian, dan dukungan penggunaan untuk rumah, usaha, serta suplai es terpusat.")}</p><p class="note mt16">PT ESCOOL ELECTRONIC INDONESIA</p></div><div><h4>${T("产品与方案", "Products & solutions", "Produk & solusi")}</h4><div class="footer-links">${link("products", T("全部产品", "All products", "Semua produk"))}${link("solutions", T("产品选型", "Product selection", "Pemilihan produk"))}${link("partners", T("批量采购与 OEM", "Bulk purchasing & OEM", "Grosir & OEM"))}</div></div><div><h4>${T("服务与资料", "Support & resources", "Dukungan & informasi")}</h4><div class="footer-links">${link("about", T("关于 SOOCOOL", "About SOOCOOL", "Tentang SOOCOOL"))}${link("support", T("安装与售后", "Installation & service", "Pemasangan & purnajual"))}${link("resources", T("目录与使用指南", "Catalogue & guides", "Katalog & panduan"))}</div></div><div><h4>${T("联系我们", "Contact us", "Hubungi kami")}</h4><div class="footer-links"><button data-action="wa">WhatsApp 0852-8100-8881</button><a href="mailto:${CONTACT.email}">${CONTACT.email}</a>${link("contact", T("联系与来访", "Contacts & visits", "Kontak & kunjungan"))}${STORE_LINKS.map((item) => externalLink(item, "footer-store")).join("")}</div></div><div class="footer-social"><h4>${T("关注我们", "Follow us", "Ikuti kami")}</h4><div class="social-links">${SOCIAL_LINKS.map((item) => externalLink(item, "social-link")).join("")}</div></div></div><div class="footer-bottom"><span>© ${new Date().getFullYear()} SOOCOOL · ${T("保留所有权利", "All rights reserved", "Hak cipta dilindungi")}</span><div><button data-action="legal" data-value="privacy">${T("隐私说明", "Privacy notice", "Privasi")}</button><button data-action="legal" data-value="terms">${T("使用条款", "Terms of use", "Ketentuan")}</button></div></div></div></footer>`;
+  return `<footer class="footer"><div class="wrap"><div class="footer-top"><div>${logo()}<p class="footer-desc">${T("从家庭日常用冰到门店集中供冰，提供制冰设备、采购咨询与使用支持。", "Ice makers, purchasing advice and product support for homes, businesses and central ice supply.", "Mesin es, konsultasi pembelian, dan dukungan penggunaan untuk rumah, usaha, serta suplai es terpusat.")}</p><p class="note mt16">PT ESCOOL ELECTRONIC INDONESIA</p></div><div><h4>${T("产品与方案", "Products & solutions", "Produk & solusi")}</h4><div class="footer-links">${link("products", T("全部产品", "All products", "Semua produk"))}${link("solutions", T("产品选型", "Product selection", "Pemilihan produk"))}${link("partners", T("批量采购与 OEM", "Bulk purchasing & OEM", "Grosir & OEM"))}</div></div><div><h4>${T("服务与资料", "Support & resources", "Dukungan & informasi")}</h4><div class="footer-links">${link("about", T("关于 SOOCOOL", "About SOOCOOL", "Tentang SOOCOOL"))}${link("support", T("安装与售后", "Installation & service", "Pemasangan & purnajual"))}${link("resources", T("目录与使用指南", "Catalogue & guides", "Katalog & panduan"))}</div></div><div><h4>${T("联系我们", "Contact us", "Hubungi kami")}</h4><div class="footer-links">${hotlineButton("sales")}${hotlineButton("service")}<a href="mailto:${CONTACT.email}">${CONTACT.email}</a>${link("contact", T("联系与来访", "Contacts & visits", "Kontak & kunjungan"))}${STORE_LINKS.map((item) => externalLink(item, "footer-store")).join("")}</div></div><div class="footer-social"><h4>${T("关注我们", "Follow us", "Ikuti kami")}</h4><div class="social-links">${SOCIAL_LINKS.map((item) => externalLink(item, "social-link")).join("")}</div></div></div><div class="footer-bottom"><span>© ${new Date().getFullYear()} SOOCOOL · ${T("保留所有权利", "All rights reserved", "Hak cipta dilindungi")}</span><div><button data-action="legal" data-value="privacy">${T("隐私说明", "Privacy notice", "Privasi")}</button><button data-action="legal" data-value="terms">${T("使用条款", "Terms of use", "Ketentuan")}</button></div></div></div></footer>`;
 }
 function utilities() {
-  return `<button class="floating-contact" data-action="wa" aria-label="${T("WhatsApp 咨询", "WhatsApp enquiry", "Konsultasi WhatsApp")}">${I("whatsapp")}</button>${state.compare.length ? `<div class="compare-dock"><span class="dock-title">${T("产品对比", "Compare", "Bandingkan")} · ${state.compare.length}/3</span><div class="dock-products">${state.compare.map((id) => `<span class="dock-chip">${find(id).code}<button data-action="compare" data-value="${id}" aria-label="${T("移除", "Remove", "Hapus")} ${find(id).code}">×</button></span>`).join("")}</div>${btn(T("开始对比", "Compare now", "Bandingkan"), "open-compare", "", "lime small", "compare", state.compare.length < 2 ? "disabled" : "")}</div>` : ""}`;
+  return `<button class="floating-contact" data-action="${route.page === "support" ? "service-wa" : "wa"}" aria-label="${T("WhatsApp 咨询", "WhatsApp enquiry", "Konsultasi WhatsApp")}">${I("whatsapp")}</button>${state.compare.length ? `<div class="compare-dock"><span class="dock-title">${T("产品对比", "Compare", "Bandingkan")} · ${state.compare.length}/3</span><div class="dock-products">${state.compare.map((id) => `<span class="dock-chip">${find(id).code}<button data-action="compare" data-value="${id}" aria-label="${T("移除", "Remove", "Hapus")} ${find(id).code}">×</button></span>`).join("")}</div>${btn(T("开始对比", "Compare now", "Bandingkan"), "open-compare", "", "lime small", "compare", state.compare.length < 2 ? "disabled" : "")}</div>` : ""}`;
 }
 function cta() {
   return `<section class="cta-band"><div><h2>${T("不知道选哪款？我们帮您看看。", "Not sure which model to choose? Ask us.", "Belum tahu harus pilih model apa? Tanyakan kepada kami.")}</h2><p>${T("告诉我们使用场景、每天用冰量和所在城市。", "Share your application, daily ice demand and city.", "Sampaikan penggunaan, kebutuhan es harian, dan kota Anda.")}</p></div>${btn(T("联系产品团队", "Contact our team", "Hubungi tim kami"), "inquiry")}</section>`;
@@ -725,19 +738,12 @@ function legal(type) {
     ? `<div class="legal-text"><h3>${T("咨询信息", "Enquiry details", "Informasi permintaan")}</h3><p>${T("你填写的姓名、城市、联系方式和需求用于本次咨询。填写时信息保留在当前页面，网站不自动上传表单。你选择 WhatsApp 或邮件并确认发送后，信息通过所选渠道发送给联系团队。", "Your name, city, contact and requirements are used for this enquiry. Entries remain in the current page; this website does not automatically upload the form. After you choose WhatsApp or email and confirm sending, the details are sent through that channel to the contact team.", "Nama, kota, kontak, serta kebutuhan digunakan untuk permintaan ini. Isian tetap berada pada halaman ini; situs tidak mengunggah formulir secara otomatis. Setelah memilih WhatsApp atau email dan mengonfirmasi pengiriman, informasi dikirim melalui kanal tersebut kepada tim.")}</p><h3>${T("语言偏好与第三方渠道", "Language preference and external services", "Preferensi bahasa dan layanan eksternal")}</h3><p>${T("官网默认使用印尼语，您可以从菜单切换语言。已选的对比型号保留到本次浏览结束。WhatsApp、邮件和电商平台按各自隐私规则处理信息。请勿在咨询中填写支付密码或其他敏感凭据。", "The website opens in Indonesian by default. You can change the language from the menu. Selected comparison models remain for this browsing session. WhatsApp, email and e-commerce platforms handle data under their own privacy rules. Do not include payment passwords or other sensitive credentials in enquiries.", "Situs dibuka dalam bahasa Indonesia secara default. Bahasa dapat diubah melalui menu. Model pembanding tersimpan selama sesi penjelajahan ini. WhatsApp, email, serta platform e-commerce menangani data sesuai aturan privasi masing-masing. Jangan memasukkan kata sandi pembayaran atau kredensial sensitif.")}</p><h3>${T("联系", "Contact", "Kontak")}</h3><p>${T("关于已发送咨询信息的更正、删除或隐私问题，请联系：", "For corrections, deletion or privacy questions about sent enquiries, contact:", "Untuk koreksi, penghapusan, atau pertanyaan privasi terkait permintaan yang telah dikirim, hubungi:")} ${CONTACT.email}</p></div>`
     : `<div class="legal-text"><h3>${T("产品与交易", "Products and orders", "Produk dan pesanan")}</h3><p>${T("网站用于产品了解、选型和业务咨询。产冰量受环境、进水与安装条件影响；设备配置按对应型号、铭牌及随箱资料核对。价格、库存、税费、运费、交货和保修以实际订单、销售渠道及书面约定为准。", "This website provides product information, selection tools and business enquiries. Production depends on ambient, water and installation conditions. Check configuration against the exact model, nameplate and supplied documents. Pricing, stock, taxes, freight, delivery and warranty follow the order, sales channel and written agreement.", "Situs menyediakan informasi produk, alat pemilihan, dan permintaan bisnis. Produksi bergantung pada udara, air, serta pemasangan. Periksa konfigurasi sesuai model, pelat nama, dan dokumen. Harga, stok, pajak, ongkir, pengiriman, serta garansi mengikuti pesanan, kanal penjualan, dan perjanjian tertulis.")}</p><h3>${T("工具与资料", "Tools and documents", "Alat dan dokumen")}</h3><p>${T("用冰计算器根据访客输入估算饮品用冰量，不代替现场评估。指南用于采购和日常准备，具体安装、清洁及操作以对应设备说明书为准。", "The calculator estimates beverage demand from visitor inputs and does not replace a site assessment. Guides help with purchasing and preparation; use the exact machine manual for installation, cleaning and operation.", "Kalkulator memperkirakan kebutuhan minuman dari masukan pengunjung dan tidak menggantikan penilaian lokasi. Panduan membantu pembelian serta persiapan; gunakan manual mesin untuk pemasangan, pembersihan, dan operasi.")}</p><h3>${T("内容使用", "Content use", "Penggunaan konten")}</h3><p>${T("品牌标识、产品图片与资料属于相应权利人。商业转载或再发布请事先联系获得许可。", "Brand marks, product photographs and documents belong to their respective rights holders. Contact us for permission before commercial reuse or republication.", "Merek, foto produk, serta dokumen adalah milik pemegang hak masing-masing. Hubungi kami untuk izin sebelum penggunaan komersial atau publikasi ulang.")}</p></div>`;
 }
-function waURL(text = "", director = false) {
+function waURL(text, recipient = "sales") {
   return (
     "https://wa.me/" +
-    (director ? CONTACT.director : CONTACT.sales) +
+    CONTACT[recipient] +
     "?text=" +
-    encodeURIComponent(
-      text ||
-        T(
-          "你好，我想咨询 SOOCOOL 制冰设备、价格与交付。",
-          "Hello, I would like to ask about SOOCOOL ice makers, pricing and delivery.",
-          "Halo, saya ingin bertanya tentang mesin es SOOCOOL, harga, dan pengiriman.",
-        ),
-    )
+    encodeURIComponent(text)
   );
 }
 function openModal(kind, context = {}) {
@@ -873,19 +879,19 @@ function drawModal() {
         "Periksa permintaan Anda",
       );
       body = `<p class="lead">${T("选择联系渠道，打开消息草稿后确认发送。", "Choose a contact channel, then review and send the message.", "Pilih kanal kontak, lalu periksa dan kirim pesan.")}</p><pre class="summary-box">${esc(state.draft)}</pre>`;
-      foot = `<a class="btn secondary" href="mailto:${CONTACT.email}?subject=${encodeURIComponent("SOOCOOL " + T("咨询", "Enquiry", "Permintaan"))}&body=${encodeURIComponent(state.draft)}">${T("通过邮件发送", "Send by email", "Kirim lewat email")}${I("mail")}</a><a class="btn primary" href="${waURL(state.draft, modal.director)}" target="_blank" rel="noopener noreferrer">${T("通过 WhatsApp 发送", "Send via WhatsApp", "Kirim lewat WhatsApp")}${I("whatsapp")}</a>`;
+      foot = `<a class="btn secondary" href="mailto:${CONTACT.email}?subject=${encodeURIComponent("SOOCOOL " + T("咨询", "Enquiry", "Permintaan"))}&body=${encodeURIComponent(state.draft)}">${T("通过邮件发送", "Send by email", "Kirim lewat email")}${I("mail")}</a><a class="btn primary" href="${waURL(state.draft, modal.recipient)}" target="_blank" rel="noopener noreferrer">${T("通过 WhatsApp 发送", "Send via WhatsApp", "Kirim lewat WhatsApp")}${I("whatsapp")}</a>`;
       break;
-    case "wa":
-      title = modal.director
+    case "wa": {
+      title = modal.recipient === "director"
         ? T("联系合作负责人", "Contact the director", "Hubungi direktur")
-        : T(
-            "联系产品与服务团队",
-            "Contact products & service",
-            "Hubungi produk & layanan",
-          );
-      body = `<p class="lead">${T("WhatsApp 将打开以下消息，确认后即可发送。", "WhatsApp will open this message for you to review and send.", "WhatsApp akan membuka pesan ini untuk diperiksa dan dikirim.")}</p><pre class="summary-box">${esc(modal.text || T("你好，我想咨询 SOOCOOL 制冰设备、价格与交付。", "Hello, I would like to ask about SOOCOOL ice makers, pricing and delivery.", "Halo, saya ingin bertanya tentang mesin es SOOCOOL, harga, dan pengiriman."))}</pre>`;
-      foot = `<a class="btn primary" href="${waURL(modal.text, modal.director)}" target="_blank" rel="noopener noreferrer">${T("打开 WhatsApp", "Open WhatsApp", "Buka WhatsApp")}${I("whatsapp")}</a>`;
+        : hotlineLabel(modal.recipient);
+      const message = modal.text || (modal.recipient === "service"
+        ? T("你好，我需要 SOOCOOL 制冰机的售后支持。", "Hello, I need after-sales support for my SOOCOOL ice maker.", "Halo, saya memerlukan layanan purnajual untuk mesin es SOOCOOL saya.")
+        : T("你好，我想咨询 SOOCOOL 制冰设备、价格与交付。", "Hello, I would like to ask about SOOCOOL ice makers, pricing and delivery.", "Halo, saya ingin bertanya tentang mesin es SOOCOOL, harga, dan pengiriman."));
+      body = `<p class="lead">${T("WhatsApp 将打开以下消息，确认后即可发送。", "WhatsApp will open this message for you to review and send.", "WhatsApp akan membuka pesan ini untuk diperiksa dan dikirim.")}</p><pre class="summary-box">${esc(message)}</pre>`;
+      foot = `<a class="btn primary" href="${waURL(message, modal.recipient)}" target="_blank" rel="noopener noreferrer">${T("打开 WhatsApp", "Open WhatsApp", "Buka WhatsApp")}${I("whatsapp")}</a>`;
       break;
+    }
     case "legal":
       title =
         modal.id === "privacy"
@@ -928,7 +934,7 @@ function guideText(id) {
   return (
     `SOOCOOL · ${t(g.title)}\n\n${t(g.intro)}\n\n` +
     g.sections.map((s, i) => `${i + 1}. ${t(s.h)}\n${t(s.p)}`).join("\n\n") +
-    `\n\nWhatsApp: 0852-8100-8881\nEmail: ${CONTACT.email}\n`
+    `\n\n${hotlineLabel("sales")} · WhatsApp ${hotlineNumber("sales")}\n${hotlineLabel("service")} · WhatsApp ${hotlineNumber("service")}\nEmail: ${CONTACT.email}\n`
   );
 }
 function downloadCatalogue() {
@@ -948,11 +954,11 @@ function productText(p) {
     specs(p)
       .map(([k, v]) => `${k}: ${v}`)
       .join("\n") +
-    `\n\n${productionNote()}\n\n${T("报价与采购咨询", "Quotation enquiries", "Permintaan penawaran")}: WhatsApp 0852-8100-8881\n`
+    `\n\n${productionNote()}\n\n${T("报价与采购咨询", "Quotation enquiries", "Permintaan penawaran")}: WhatsApp ${hotlineNumber("sales")}\n`
   );
 }
 function catalogueHTML() {
-  return `<!doctype html><html lang="${lang === "zh" ? "zh-CN" : lang}"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SOOCOOL ${T("产品目录", "Catalogue", "Katalog")}</title><style>body{font:15px Arial,sans-serif;color:#163451;max-width:1000px;margin:40px auto;padding:0 24px;line-height:1.8}h1{color:#1766cf}article{break-inside:avoid;border-top:1px solid #cbdceb;padding:24px 0}table{border-collapse:collapse;width:100%}th,td{padding:7px 12px;border:1px solid #dce5ef;text-align:left;white-space:pre-line}th{width:35%;background:#f1f7ff}@media print{body{margin:0}article{page-break-inside:avoid}}</style><h1>SOOCOOL · ${T("制冰设备产品目录", "Ice maker catalogue", "Katalog mesin es")}</h1><p>${esc(productionNote())}</p><p>WhatsApp 0852-8100-8881 · ${CONTACT.email}</p>${PRODUCTS.map(
+  return `<!doctype html><html lang="${lang === "zh" ? "zh-CN" : lang}"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SOOCOOL ${T("产品目录", "Catalogue", "Katalog")}</title><style>body{font:15px Arial,sans-serif;color:#163451;max-width:1000px;margin:40px auto;padding:0 24px;line-height:1.8}h1{color:#1766cf}article{break-inside:avoid;border-top:1px solid #cbdceb;padding:24px 0}table{border-collapse:collapse;width:100%}th,td{padding:7px 12px;border:1px solid #dce5ef;text-align:left;white-space:pre-line}th{width:35%;background:#f1f7ff}@media print{body{margin:0}article{page-break-inside:avoid}}</style><h1>SOOCOOL · ${T("制冰设备产品目录", "Ice maker catalogue", "Katalog mesin es")}</h1><p>${esc(productionNote())}</p><p>WhatsApp ${hotlineNumber("sales")} · ${CONTACT.email}</p>${PRODUCTS.map(
     (p) =>
       `<article><h2>${p.code} · ${productTitle(p)}</h2>${p.sharedPhoto ? `<p style="font-size:12px;color:#66809b">${T("产品图展示同系列外观。", "Image shows the series appearance.", "Gambar menunjukkan tampilan seri.")}</p>` : ""}<img src="${esc(p.image)}" alt="${p.code}" style="width:160px;height:200px;object-fit:contain;float:right;margin:0 0 15px 20px"><p>${esc(productDesc(p))}</p><table>${specs(
         p,
@@ -1062,6 +1068,7 @@ function pageContext() {
     state,
     route,
     CONTACT,
+    hotlineButton,
     PRODUCTS,
     CATEGORIES,
     SCENARIOS,
@@ -1221,7 +1228,7 @@ export function mountSite(context) {
       }
       case "partner-inquiry":
         openModal("inquiry", {
-          director: true,
+          recipient: "director",
           prefill: T(
             `我想咨询${{ dealer: "代理经销", project: "项目与连锁采购", oem: "OEM 品牌合作" }[value] || "合作"}，请提供合作与报价信息。`,
             `I would like to discuss ${value === "oem" ? "OEM" : value === "dealer" ? "distribution" : "project purchasing"} requirements and pricing.`,
@@ -1263,8 +1270,13 @@ export function mountSite(context) {
         break;
       }
       case "wa":
+        openModal("wa");
+        break;
+      case "service-wa":
+        openModal("wa", { recipient: "service" });
+        break;
       case "director":
-        openModal("wa", { director: el.dataset.action === "director" });
+        openModal("wa", { recipient: "director" });
         break;
       case "visit":
         openModal("wa", {
@@ -1408,8 +1420,7 @@ export function mountSite(context) {
       ]
         .map(([k, v]) => k + ": " + String(v).trim())
         .join("\n");
-    const director = modal?.director || false;
-    openModal("send", { director });
+    openModal("send", { recipient: service ? "service" : modal?.recipient });
   });
   listen(document, "keydown", (e) => {
     if (!modal) return;
