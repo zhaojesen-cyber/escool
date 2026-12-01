@@ -513,3 +513,66 @@ html[lang="zh-CN"] .soocool-site .hero h1 {
     gap: 6px;
   }
 }
+
+/* Ice maker selection guide */
+.soocool-site .sizing-guide {
+  padding-block: clamp(20px, 3vw, 40px) clamp(44px, 7vw, 96px);
+}
+.sizing-guide .guide-return {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  color: var(--brand-blue);
+  font-weight: 600;
+}
+.sizing-guide .guide-return .icon { transform: rotate(180deg); }
+.sizing-guide .guide-return:hover,
+.sizing-guide .guide-contents a:hover { text-decoration: underline; }
+.sizing-guide .guide-intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: clamp(16px, 4vw, 64px);
+  align-items: center;
+  margin-block: 8px clamp(28px, 4vw, 56px);
+  padding: clamp(20px, 3.5vw, 50px);
+  background: var(--ice-white);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.sizing-guide .guide-intro h1 {
+  font-size: clamp(32px, 4vw, 56px);
+  line-height: 1.12;
+  letter-spacing: -.035em;
+}
+.sizing-guide .guide-intro .lead { max-width: 57ch; margin-top: 16px; }
+.sizing-guide .guide-machine { display: grid; justify-items: center; gap: 8px; }
+.sizing-guide .guide-machine img { width: auto; height: clamp(90px, 10vw, 150px); object-fit: contain; mix-blend-mode: multiply; }
+.sizing-guide .guide-machine span { display: inline-flex; align-items: center; gap: 5px; font-size: .875rem; color: var(--brand-blue); }
+.sizing-guide .guide-layout {
+  display: grid;
+  grid-template-columns: minmax(175px, 245px) minmax(0, 72ch);
+  gap: clamp(28px, 5.5vw, 88px);
+  align-items: start;
+}
+.sizing-guide .guide-contents { position: sticky; top: 100px; }
+.sizing-guide .guide-contents h2 { font-size: 1rem; line-height: 1.4; margin-bottom: 10px; }
+.sizing-guide .guide-contents ul { list-style: none; margin: 0; padding: 0; border-inline-start: 2px solid var(--line); }
+.sizing-guide .guide-contents a { display: block; padding: 10px 14px; color: var(--brand-blue); line-height: 1.45; }
+.sizing-guide .guide-block { margin: 0; padding-block: 30px; border-bottom: 1px solid var(--line); scroll-margin-top: 100px; }
+.sizing-guide .guide-block:first-child { padding-top: 0; }
+.sizing-guide .guide-block h2 { font-size: clamp(22px, 2.1vw, 30px); line-height: 1.25; margin-bottom: 12px; letter-spacing: -.02em; }
+.sizing-guide .guide-block p { font-size: 1rem; line-height: 1.8; }
+.sizing-guide .guide-example { margin-top: 18px; padding: 16px 20px; border-inline-start: 3px solid var(--brand-blue); background: var(--ice-white); }
+.sizing-guide .guide-example p { font-size: .92rem; }
+.sizing-guide .guide-example strong { display: block; margin-block: 4px; color: var(--brand-blue); font-size: clamp(20px, 2.1vw, 28px); }
+.sizing-guide .guide-actions { display: flex; gap: 12px; flex-wrap: wrap; margin: 24px 0 12px; }
+@media (max-width: 760px) {
+  .sizing-guide .guide-layout { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+  .sizing-guide .guide-contents { position: static; }
+  .sizing-guide .guide-contents ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sizing-guide .guide-contents a { padding: 9px 12px; }
+  .sizing-guide .guide-intro { grid-template-columns: minmax(0, 1fr); }
+  .sizing-guide .guide-machine { display: none; }
+  .sizing-guide .guide-block { padding-block: 24px; }
+}

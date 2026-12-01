@@ -7,3 +7,4 @@ export { aboutPage } from "./aboutPage.js";
 export { supportPage } from "./supportPage.js";
 export { resourcesPage } from "./resourcesPage.js";
 export { contactPage } from "./contactPage.js";
+export { sizingGuidePage, enableSizingGuide } from "./sizingGuidePage.js";

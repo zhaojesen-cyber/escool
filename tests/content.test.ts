@@ -65,3 +65,17 @@ test("café sizing advice, calculator and selection guide work from the static p
     assert.ok(guide.includes('href="' + prefix + '/solutions/"'));
   }
 });
+
+test("standalone selection guide exposes chapter links and return links before JavaScript runs", async () => {
+  for (const locale of ["id", "en", "zh"] as const) {
+    const prefix = locale === "id" ? "" : "/" + locale;
+    const guide = await renderPage({ locale, page: "ice-maker-guide", id: "" });
+    const main = guide.slice(guide.indexOf("<main"), guide.indexOf("</main>"));
+    assert.equal((main.match(/data-guide-return /g) ?? []).length, 2);
+    assert.ok(main.includes('href="' + prefix + '/resources/"'));
+    for (const chapter of ["daily-demand", "peak-storage", "installation", "purchasing"]) {
+      assert.ok(main.includes('href="#' + chapter + '"'));
+      assert.ok(main.includes('id="' + chapter + '"'));
+    }
+  }
+});

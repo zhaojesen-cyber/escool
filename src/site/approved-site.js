@@ -723,11 +723,7 @@ function guideBody(id) {
   return `<p class="lead">${t(g.intro)}</p>${g.sections.map((s) => `<section class="guide-block"><h3>${t(s.h)}</h3><p>${t(s.p)}</p></section>`).join("")}`;
 }
 function sizingGuidePage() {
-  const guide = GUIDES.sizing;
-  const sections = guide.sections.map(({ h, p }) =>
-    `<section class="guide-block"><h2>${t(h)}</h2><p>${t(p)}</p></section>`,
-  ).join("");
-  return `<article class="wrap">${heading("", t(guide.title), t(guide.intro))}${sections}<div class="flex mt24 mb24">${link("solutions", T("按场景选型", "Choose by application", "Pilih sesuai kebutuhan"), "primary")}${link("products", T("比较机型", "Explore ice makers", "Lihat produk"), "secondary")}</div></article>`;
+  return pageTemplates.sizingGuidePage(pageContext());
 }
 function resourcesPage() {
   return pageTemplates.resourcesPage(pageContext());
@@ -1035,6 +1031,9 @@ function render(preserve = false) {
     contact: contactPage,
   };
   $("#main").innerHTML = (pages[route.page] || notFound)();
+  if (route.page === "ice-maker-guide") {
+    pageTemplates.enableSizingGuide($("#main"), T("返回上一页", "Back to previous page", "Kembali ke halaman sebelumnya"));
+  }
   $("#footer").innerHTML = footer();
   $("#utility").innerHTML = utilities();
   document.documentElement.lang = lang === "zh" ? "zh-CN" : lang;
@@ -1178,10 +1177,14 @@ export function mountSite(context) {
         state.tab = value;
         render(true);
         break;
-      case "scenario":
+      case "scenario": {
         state.scenario = value;
+        const url = new URL(location.href);
+        url.searchParams.set("scenario", value);
+        history.replaceState(history.state, "", url);
         render(true);
         break;
+      }
       case "scenario-go":
         state.scenario = value;
         go("solutions");

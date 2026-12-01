@@ -13,6 +13,7 @@ export const GUIDES = {
     ],
     sections: [
       {
+        id: "daily-demand",
         h: [
           "计算每日用冰量",
           "Calculate daily demand",
@@ -25,6 +26,7 @@ export const GUIDES = {
         ],
       },
       {
+        id: "peak-storage",
         h: [
           "核对高峰储冰量",
           "Check storage for peak demand",
@@ -37,6 +39,7 @@ export const GUIDES = {
         ],
       },
       {
+        id: "installation",
         h: [
           "按现场条件比较型号",
           "Compare models for your site",
@@ -49,6 +52,7 @@ export const GUIDES = {
         ],
       },
       {
+        id: "purchasing",
         h: [
           "确认采购与安装安排",
           "Confirm purchasing and installation",
