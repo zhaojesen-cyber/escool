@@ -62,6 +62,21 @@ docker run --rm -p 8080:80 soocool-web
 
 HTTPS is terminated by Cloudflare or an upstream proxy. Container logs go to stdout/stderr. Docker configuration is provided; verify the container in an environment with Docker installed.
 
+## Purchasing WhatsApp clicks
+
+On ES-48A and ES-48B product pages, opening the final purchasing WhatsApp link records one click. Opening the quote form, emailing, and after-sales links do not count. The source page and language identify the click. No message, contact details, visitor identifier or cookie is stored with it. A click does not confirm that a message was sent.
+
+In the production Cloudflare account, open **Durable Objects → PurchaseClickCounter → Data Studio**, and enter the object name `purchasing`. The private `daily_clicks` table stores daily counters in Jakarta time. For the most recent 28 calendar days:
+
+```sql
+SELECT day, model, locale, clicks
+FROM daily_clicks
+WHERE day >= date('now', '+7 hours', '-27 days')
+ORDER BY day DESC, model, locale;
+```
+
+In the Docker deployment, successful counter requests instead emit a `purchase_whatsapp_click` JSON line to NGINX stdout, available to the deployment's log collector.
+
 ## Rollback
 
 Baseline before the approved redesign: `b15052c` on master. Restore the previous deployment using Cloudflare's deployment rollback control, then revert the redesign Git commit if required. Do not force-push shared history. Keep the previous deployment until the new website passes live checks.

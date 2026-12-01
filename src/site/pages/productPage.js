@@ -1,8 +1,35 @@
+import { cabinetWidth, isEs48 } from "../es48";
+
+function es48Comparison(product, find, T, link) {
+  if (!isEs48(product.id)) return "";
+  const a = find("es48a");
+  const b = find("es48b");
+  const other = product.id === a.id ? b : a;
+  const widthA = cabinetWidth(a.dimensions);
+  const widthB = cabinetWidth(b.dimensions);
+  const storageDifference = b.storage - a.storage;
+  return `<section class="guide-block model-comparison">
+    <h3>${T("ES-48A 和 ES-48B 怎么选？", "How do the ES-48A and ES-48B compare?", "Pilih ES-48A atau ES-48B?")}</h3>
+    <p>${T(
+      `吧台空间：ES-48A 宽 ${widthA} 毫米，比宽 ${widthB} 毫米的 ES-48B 窄 ${widthB - widthA} 毫米。安装时还要预留散热和维护空间。`,
+      `Counter space: the ES-48A is ${widthA} mm wide, ${widthB - widthA} mm narrower than the ${widthB} mm ES-48B. Allow extra clearance for ventilation and servicing.`,
+      `Ruang meja: lebar ES-48A ${widthA} mm, lebih ramping ${widthB - widthA} mm dibanding ES-48B yang lebarnya ${widthB} mm. Sisakan ruang untuk ventilasi dan perawatan.`,
+    )}</p>
+    <p class="mt16">${T(
+      `高峰用冰：ES-48A 可储冰 ${a.storage} 公斤，ES-48B 可储冰 ${b.storage} 公斤，多 ${storageDifference} 公斤。先核对最忙一小时要取多少冰，再比较两款的日产量。`,
+      `Peak demand: the ES-48A stores ${a.storage} kg of ice and the ES-48B stores ${b.storage} kg, an extra ${storageDifference} kg. Check how much ice you serve in your busiest hour, then compare daily output.`,
+      `Saat jam sibuk: ES-48A menampung ${a.storage} kg es, sedangkan ES-48B menampung ${b.storage} kg, atau ${storageDifference} kg lebih banyak. Hitung kebutuhan pada jam tersibuk, lalu bandingkan produksi hariannya.`,
+    )}</p>
+    ${link("product", T(`查看 ${other.code} 规格`, `View ${other.code} specifications`, `Lihat spesifikasi ${other.code}`), "text", other.id)}
+  </section>`;
+}
+
 export function productPage({
   dimensions,
   T,
   esc,
   path,
+  link,
   find,
   state,
   route,
@@ -38,7 +65,7 @@ export function productPage({
           )
           .join(
             "",
-          )}</table>${p.iceImage ? `<div class="tech-points mt24"><img src="${esc(p.iceImage)}" alt="${T("冰块尺寸", "Ice dimensions", "Dimensi es")} ${dimensions(p.iceSize)}" style="width:180px;height:180px;object-fit:contain;border-radius:12px" loading="lazy"></div>` : ""}<p class="note mt16">${T("采购前可联系团队核对电气、安装与配套要求。设备铭牌和随箱说明书适用于具体设备。", "Contact our team before purchasing to check electrical, installation and accessory requirements. The nameplate and supplied manual apply to the exact machine.", "Hubungi tim sebelum membeli untuk memeriksa listrik, pemasangan, serta aksesori. Pelat nama dan manual berlaku untuk mesin yang bersangkutan.")}</p>`
+          )}</table>${p.iceImage ? `<div class="tech-points mt24"><img src="${esc(p.iceImage)}" alt="${T("冰块尺寸", "Ice dimensions", "Dimensi es")} ${dimensions(p.iceSize)}" style="width:180px;height:180px;object-fit:contain;border-radius:12px" loading="lazy"></div>` : ""}<p class="note mt16">${T("采购前可联系团队核对电气、安装与配套要求。设备铭牌和随箱说明书适用于具体设备。", "Contact our team before purchasing to check electrical, installation and accessory requirements. The nameplate and supplied manual apply to the exact machine.", "Hubungi tim sebelum membeli untuk memeriksa listrik, pemasangan, serta aksesori. Pelat nama dan manual berlaku untuk mesin yang bersangkutan.")}</p>${es48Comparison(p, find, T, link)}`
       : state.tab === "installation"
         ? guideBody("installation")
         : `<h3>${T("产品规格与使用资料", "Specifications and guides", "Spesifikasi dan panduan")}</h3><p class="lead mt16">${T("下载此型号的规格摘要，或查看安装与日常维护指南。", "Download this model’s specification sheet or view installation and care guides.", "Unduh lembar spesifikasi model ini atau baca panduan pemasangan serta perawatan.")}</p><div class="flex mt24">${btn(T("下载规格摘要", "Download specifications", "Unduh spesifikasi"), "download-product", p.id, "secondary", "download")}${btn(T("安装准备指南", "Installation guide", "Panduan pemasangan"), "guide", "installation", "text", "book")}${btn(T("日常维护指南", "Care guide", "Panduan perawatan"), "guide", "care", "text", "book")}</div>`

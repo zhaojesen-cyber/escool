@@ -33,3 +33,15 @@ test("production URL must be a valid https origin", () => {
   assert.throws(() => resolveSiteUrl("http://escool.id"));
   assert.throws(() => resolveSiteUrl("https://escool.id/unrelated"));
 });
+
+test("commercial ES-48 search titles show capacity and model, descriptions show storage and width", () => {
+  for (const locale of ["id","en","zh"] as const) {
+    for (const [id, code, output, storage, width] of [
+      ["es48a","ES-48A","60–80","15","388"],["es48b","ES-48B","80–100","21","446"],
+    ]) {
+      const seo=getPageSeo({locale,page:"product",id},"https://escool.id");
+      assert.ok(seo.title.includes(output) && seo.title.includes(code));
+      for(const value of [code,output,storage,width]) assert.ok(seo.description.includes(value));
+    }
+  }
+});

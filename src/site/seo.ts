@@ -1,3 +1,4 @@
+import { cabinetWidth, isEs48 } from "./es48";
 import {
   getPagePath,
   getLocalizedPagePath,
@@ -97,12 +98,30 @@ export function getPageSeo(page: SitePageContext, siteUrl: string) {
   return {
     title: `${label} | SOOCOOL (Escool)`,
     description,
+    ...(page.page === "product" && product && isEs48(product.id) ? es48SearchCopy(product, page.locale) : {}),
     url: siteUrl + getPagePath(page),
     image: siteUrl + (product?.image || "/assets/product-row-8.webp"),
     alternates: locales.map((locale) => ({
       locale,
       href: siteUrl + getLocalizedPagePath(page, locale),
     })),
+  };
+}
+function es48SearchCopy(product: (typeof products)[number], locale: Locale) {
+  const output = product.production.replace("-", "–");
+  const width = cabinetWidth(product.dimensions);
+  const brand = `SOOCOOL ${product.code}`;
+  return {
+    title: {
+      id: `Mesin Es Batu Komersial ${output} kg per Hari | ${brand}`,
+      en: `Commercial Ice Maker, ${output} kg/day | ${brand}`,
+      zh: `商用制冰机，每日产冰 ${output} 公斤 | ${brand}`,
+    }[locale],
+    description: {
+      id: `${brand} memproduksi ${output} kg es per hari, dengan penyimpanan ${product.storage} kg dan lebar ${width} mm. Bandingkan kapasitas dan ukuran sebelum meminta penawaran.`,
+      en: `${brand} produces ${output} kg of ice per day, stores ${product.storage} kg and measures ${width} mm wide. Compare capacity and counter space before requesting a quote.`,
+      zh: `${brand} 每日产冰 ${output} 公斤，储冰 ${product.storage} 公斤，机身宽 ${width} 毫米。可按吧台空间和高峰用冰量比较机型，联系印尼团队获取报价。`,
+    }[locale],
   };
 }
 export function getStructuredData(

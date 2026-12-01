@@ -79,3 +79,17 @@ test("standalone selection guide exposes chapter links and return links before J
     }
   }
 });
+
+test("ES-48 pages link to their sibling in the current language with crawlable buying advice", async () => {
+  for (const locale of ["id", "en", "zh"] as const) {
+    const prefix = locale === "id" ? "" : "/" + locale;
+    for (const [id, other] of [["es48a", "es-48b"], ["es48b", "es-48a"]]) {
+      const html = await renderPage({ locale, page: "product", id });
+      const section = html.match(/<section class="guide-block model-comparison">([\s\S]*?)<\/section>/)?.[1];
+      assert.ok(section);
+      assert.ok(section.includes('href="' + prefix + '/products/' + other + '/"'));
+      for (const number of ["388", "446", "58", "15", "21"]) assert.ok(section.includes(number));
+    }
+    assert.ok(!(await renderPage({locale,page:"product",id:"es12b"})).includes("model-comparison"));
+  }
+});
