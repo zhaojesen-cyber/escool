@@ -19,7 +19,7 @@ const state = {
   compare: [],
   tab: "specs",
   scenario: "cafe",
-  calc: { cups: 400, grams: 150, peak: 80, margin: 25 },
+  calc: { cups: 200, grams: 150, peak: 80, margin: 25 },
   draft: "",
   forms: { product: {}, service: {} },
 };
@@ -95,31 +95,31 @@ const SCENARIOS = [
     id: "cafe",
     name: ["咖啡与茶饮", "Cafés & tea shops", "Kafe & kedai teh"],
     title: [
-      "店里每天卖多少杯？先算算需要多少冰。",
-      "How many drinks do you serve? Let’s work out the ice.",
-      "Berapa minuman yang terjual? Hitung dulu kebutuhan esnya.",
+      "每天卖 200 杯饮品，需要多少冰？",
+      "How much ice do you need for 200 drinks a day?",
+      "Berapa banyak es untuk 200 gelas sehari?",
     ],
     desc: [
-      "从杯量、每杯加冰量和营业高峰选择日产量与储冰配置。吧台水源有限时，可先查看支持桶装水和自来水的 ES-48A、ES-48B。",
-      "Use drink counts, ice per serving and peak hours to plan production and storage. If mains water is limited, explore ES-48A and ES-48B with bottled or mains water supply.",
-      "Gunakan jumlah minuman, es per sajian, dan jam sibuk untuk merencanakan produksi serta penyimpanan. Jika air keran terbatas, lihat ES-48A dan ES-48B yang mendukung air galon atau keran.",
+      "假设每杯加冰 150 克，每天 200 杯就需要 30 公斤冰。选机时还要考虑最忙一小时的用量和融冰损耗。",
+      "At 150 g of ice per drink, 200 drinks use 30 kg of ice per day. Allow for melting and check how much ice you need during your busiest hour.",
+      "Jika setiap gelas memakai 150 g es, 200 gelas membutuhkan 30 kg es per hari. Perhitungkan juga jam tersibuk dan es yang mencair.",
     ],
     products: ["es48a", "es48b", "es100f"],
     points: [
       [
-        "每天杯量与每杯加冰量",
-        "Daily drinks and ice per serving",
-        "Minuman harian dan es per sajian",
+        "记录最忙一小时卖出的杯数。",
+        "Count the drinks served during your busiest hour.",
+        "Catat jumlah gelas pada jam tersibuk.",
       ],
       [
-        "高峰一小时的取冰需求",
-        "Ice needed in the busiest hour",
-        "Es pada satu jam tersibuk",
+        "称一下每杯实际加多少冰。",
+        "Weigh the ice used in one drink.",
+        "Timbang es yang dipakai per gelas.",
       ],
       [
-        "吧台尺寸、进水与排水位置",
-        "Counter dimensions, inlet and drainage",
-        "Dimensi meja, air masuk, dan drainase",
+        "核对摆放空间、进排水和电源。",
+        "Check counter space, water supply, drainage and power.",
+        "Periksa ruang, saluran air, dan daya listrik.",
       ],
     ],
   },
@@ -722,6 +722,13 @@ function guideBody(id) {
   const g = GUIDES[id];
   return `<p class="lead">${t(g.intro)}</p>${g.sections.map((s) => `<section class="guide-block"><h3>${t(s.h)}</h3><p>${t(s.p)}</p></section>`).join("")}`;
 }
+function sizingGuidePage() {
+  const guide = GUIDES.sizing;
+  const sections = guide.sections.map(({ h, p }) =>
+    `<section class="guide-block"><h2>${t(h)}</h2><p>${t(p)}</p></section>`,
+  ).join("");
+  return `<article class="wrap">${heading("", t(guide.title), t(guide.intro))}${sections}<div class="flex mt24 mb24">${link("solutions", T("按场景选型", "Choose by application", "Pilih sesuai kebutuhan"), "primary")}${link("products", T("比较机型", "Explore ice makers", "Lihat produk"), "secondary")}</div></article>`;
+}
 function resourcesPage() {
   return pageTemplates.resourcesPage(pageContext());
 }
@@ -1024,6 +1031,7 @@ function render(preserve = false) {
     about: aboutPage,
     support: supportPage,
     resources: resourcesPage,
+    "ice-maker-guide": sizingGuidePage,
     contact: contactPage,
   };
   $("#main").innerHTML = (pages[route.page] || notFound)();
@@ -1111,6 +1119,7 @@ export function renderMarkup(context) {
     about: aboutPage,
     support: supportPage,
     resources: resourcesPage,
+    "ice-maker-guide": sizingGuidePage,
     contact: contactPage,
   };
   return `<a class="skip" href="#main" id="skip-link">${T("跳转到正文", "Skip to content", "Lewati ke konten")}</a><div id="topbar">${chrome.topbar}</div><header class="site-header" id="header">${chrome.header}</header><main id="main" tabindex="-1">${(pages[route.page] || notFound)()}</main><div id="footer">${footer()}</div><div id="utility">${utilities()}</div><div id="modal-root"></div><div id="toast-root" aria-live="polite"></div>`;

@@ -10,13 +10,18 @@ const names: Record<string, Record<Locale, string>> = {
   home: {
     zh: "家用与商用制冰设备",
     en: "Home & commercial ice makers",
-    id: "Mesin es rumah & komersial",
+    id: "Mesin es batu untuk rumah dan usaha",
   },
   products: { zh: "产品中心", en: "Ice makers", id: "Produk mesin es" },
+  "ice-maker-guide": {
+    zh: "制冰机选型指南：日产冰量、储冰量与安装条件",
+    en: "Ice maker buying guide: daily output, ice storage and installation",
+    id: "Panduan memilih mesin es batu: produksi, penyimpanan, dan pemasangan",
+  },
   solutions: {
     zh: "选型与用冰方案",
     en: "Ice supply & model selection",
-    id: "Solusi & pemilihan mesin",
+    id: "Pemilihan mesin es batu untuk kafe, restoran, dan rumah",
   },
   partners: {
     zh: "采购与品牌合作",
@@ -45,6 +50,18 @@ const names: Record<string, Record<Locale, string>> = {
     id: "Halaman tidak ditemukan",
   },
 };
+const selectionDescriptions = {
+  solutions: {
+    zh: "咖啡店每天卖 200 杯饮品，需要多少冰？用杯量和每杯加冰量估算需求，再按高峰用量、储冰量和安装条件比较机型。",
+    en: "How much ice does a café serving 200 drinks a day need? Estimate your daily and peak-hour demand, then compare ice makers by capacity and installation requirements.",
+    id: "Berapa kebutuhan es untuk kafe yang menjual 200 gelas sehari? Hitung kebutuhan harian dan jam sibuk, lalu bandingkan kapasitas dan pemasangan mesin es batu.",
+  },
+  "ice-maker-guide": {
+    zh: "了解如何估算日产冰需求、核对高峰储冰量，并在购买制冰机前确认进排水、电源和安装空间。",
+    en: "Learn how to estimate daily ice demand, check storage for peak hours and confirm water, drainage, power and space before choosing an ice maker.",
+    id: "Pelajari cara menghitung kebutuhan es harian, memeriksa kapasitas penyimpanan saat jam sibuk, serta menyiapkan air, drainase, listrik, dan ruang pemasangan.",
+  },
+};
 export function resolveSiteUrl(
   value = process.env.SITE_URL || "https://escool.id",
 ): string {
@@ -71,9 +88,12 @@ export function getPageSeo(page: SitePageContext, siteUrl: string) {
     en: "SOOCOOL countertop, commercial and modular ice makers. Explore models, daily production, storage and installation. Contact our Indonesia team for product selection and quotations.",
     id: "Mesin es meja, komersial, dan modular SOOCOOL. Lihat model, produksi harian, penyimpanan, dan pemasangan. Hubungi tim Indonesia untuk pemilihan mesin serta penawaran.",
   };
+  const pageSummary = page.page === "solutions" || page.page === "ice-maker-guide"
+    ? selectionDescriptions[page.page][page.locale]
+    : `${label}. ${generic[page.locale]}`;
   const description = product
     ? `${product.code}: ${product.production} kg / 24h · ${product.storage} kg. ${generic[page.locale]}`
-    : `${label}. ${generic[page.locale]}`;
+    : pageSummary;
   return {
     title: `${label} | SOOCOOL (Escool)`,
     description,

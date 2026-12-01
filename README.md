@@ -13,7 +13,7 @@ npm run check
 npm run preview
 ```
 
-`npm run check` runs lint, TypeScript, routing/content/SEO tests, the production build, and checks every generated page and internal asset/link. Builds create 81 crawlable locale/page/product URLs, a real 404 document, sitemap, robots, redirects and security headers. Indonesian uses `/`, English `/en/`, Chinese `/zh/`. Existing `/id/` and `/id/products/es-12b/` links redirect to their canonical destinations. Previous `#/zh/home` prototype links migrate on the client.
+`npm run check` runs lint, TypeScript, routing/content/SEO tests, the production build, and checks every generated page and internal asset/link. Builds create 84 crawlable locale/page/product URLs, a real 404 document, sitemap, robots, redirects and security headers. Indonesian uses `/`, English `/en/`, Chinese `/zh/`. Existing `/id/` and `/id/products/es-12b/` links redirect to their canonical destinations. Previous `#/zh/home` prototype links migrate on the client.
 
 ## Structure and maintenance
 

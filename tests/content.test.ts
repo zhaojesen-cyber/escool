@@ -50,3 +50,18 @@ test("footer and contact card distinguish purchasing from after-sales in every l
     }
   }
 });
+
+test("café sizing advice, calculator and selection guide work from the static page", async () => {
+  for (const locale of ["id", "en", "zh"] as const) {
+    const prefix = locale === "id" ? "" : "/" + locale;
+    const html = await renderPage({ locale, page: "solutions", id: "" });
+    assert.ok(/<h2>[^<]*200[^<]*<\/h2>/.test(html));
+    assert.match(html, /30\s*(kg|公斤)/);
+    assert.ok(html.indexOf('class="calc-box"') < html.indexOf('class="cards three"'));
+    assert.ok(html.includes('href="' + prefix + '/ice-maker-guide/"'));
+    assert.ok(html.includes('href="' + prefix + '/products/es-48b/"'));
+    const guide = await renderPage({ locale, page: "ice-maker-guide", id: "" });
+    assert.ok(guide.includes('class="guide-block"'));
+    assert.ok(guide.includes('href="' + prefix + '/solutions/"'));
+  }
+});

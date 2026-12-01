@@ -25,7 +25,7 @@ test("unknown paths and products are never a valid homepage", () => {
   assert.equal(getPageFromPath("/zh/about/extra/").page, "404");
 });
 test("all enumerated pages roundtrip without duplication", () => {
-  assert.equal(allPages.length, 81);
+  assert.equal(allPages.length, 84);
   assert.equal(new Set(allPages.map(getPagePath)).size, allPages.length);
   for (const page of allPages)
     assert.deepEqual(getPageFromPath(getPagePath(page)), page);

@@ -9,6 +9,7 @@ export const pageNames = [
   "about",
   "support",
   "resources",
+  "ice-maker-guide",
   "contact",
 ] as const;
 export type PageName = (typeof pageNames)[number] | "product" | "404";
