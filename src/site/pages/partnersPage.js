@@ -1,4 +1,5 @@
 export function partnersPage({
+  path,
   T,
   t,
   I,
@@ -123,5 +124,5 @@ export function partnersPage({
     )
     .join(
       "",
-    )}</div><div class="mt24">${btn(T("阅读采购与 OEM 指南", "Read purchasing & OEM guide", "Baca panduan grosir & OEM"), "guide", "procurement", "secondary", "book")}</div></section>${cta()}</div>`;
+    )}</div><div class="mt24">${btn(T("阅读采购与 OEM 指南", "Read purchasing & OEM guide", "Baca panduan grosir & OEM"), "guide", "procurement", "secondary", "book")}<a class="btn text" href="${path("resources")}#multi-store">${T("多店采购清单","Multi-store checklist","Daftar pembelian banyak gerai")} →</a></div></section>${cta()}</div>`;
 }

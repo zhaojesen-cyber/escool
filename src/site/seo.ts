@@ -36,9 +36,9 @@ const names: Record<string, Record<Locale, string>> = {
     id: "Pemasangan & purnajual",
   },
   resources: {
-    zh: "产品目录与使用指南",
-    en: "Catalogue & practical guides",
-    id: "Katalog & panduan penggunaan",
+    zh: "制冰机采购问答、型号对比与产品目录",
+    en: "Ice maker buying questions, comparisons and catalogue",
+    id: "Panduan membeli mesin es batu, perbandingan model dan katalog",
   },
   contact: {
     zh: "联系印尼团队",
@@ -52,6 +52,11 @@ const names: Record<string, Record<Locale, string>> = {
   },
 };
 const selectionDescriptions = {
+  resources: {
+    zh: "比较桶装水制冰机、咖啡店用冰量、储冰量、自制与外购成本，以及多店批采的安装和报价要求。",
+    en: "Compare bottled-water ice makers, café demand, bin capacity, the cost of making or buying ice, and installation and quote requirements for multiple stores.",
+    id: "Bandingkan mesin es untuk air galon, kebutuhan kafe, kapasitas bak, biaya membuat atau membeli es, serta pemasangan dan penawaran untuk banyak gerai.",
+  },
   solutions: {
     zh: "咖啡店每天卖 200 杯饮品，需要多少冰？用杯量和每杯加冰量估算需求，再按高峰用量、储冰量和安装条件比较机型。",
     en: "How much ice does a café serving 200 drinks a day need? Estimate your daily and peak-hour demand, then compare ice makers by capacity and installation requirements.",
@@ -89,7 +94,7 @@ export function getPageSeo(page: SitePageContext, siteUrl: string) {
     en: "SOOCOOL countertop, commercial and modular ice makers. Explore models, daily production, storage and installation. Contact our Indonesia team for product selection and quotations.",
     id: "Mesin es meja, komersial, dan modular SOOCOOL. Lihat model, produksi harian, penyimpanan, dan pemasangan. Hubungi tim Indonesia untuk pemilihan mesin serta penawaran.",
   };
-  const pageSummary = page.page === "solutions" || page.page === "ice-maker-guide"
+  const pageSummary = page.page === "solutions" || page.page === "ice-maker-guide" || page.page === "resources"
     ? selectionDescriptions[page.page][page.locale]
     : `${label}. ${generic[page.locale]}`;
   const description = product

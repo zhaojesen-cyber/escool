@@ -84,6 +84,7 @@
       }
       nav {
         gap: 25px;
+        flex-wrap: wrap;
         margin: 0 0 20px;
         border-bottom: 1px solid #d6e2ed;
       }
@@ -434,7 +435,8 @@
       <nav>
         <button class="active" data-tab="overview">运营概览</button
         ><button data-tab="seo">Google 搜索</button
-        ><button data-tab="geo">AI 推荐与引用</button>
+        ><button data-tab="geo">AI 推荐与引用</button
+        ><button data-tab="editorial">内容与价格</button>
       </nav>
       <div id="status" role="alert"></div>
       <section id="overview">
@@ -498,6 +500,29 @@
             全站数据，按太平洋时间统计，窗口截止至三天前。与雅加达时间的站内统计分开。
           </p>
           <div id="searchData"></div>
+        </article>
+      </section>
+      <section id="editorial" hidden>
+        <article>
+          <div class="line">
+            <h2>内容更新建议</h2>
+            <a href="/resources/#knowledge" target="_blank" rel="noopener"
+              >查看知识中心 ↗</a
+            >
+          </div>
+          <p class="muted">
+            每周比较两个完整的 28
+            天窗口。仅分析印尼语产品页，采购点击不代表实际询盘。系统按产品目录拟写印尼语补充段落，经人工核对后通过官网代码发布。
+          </p>
+          <div id="reviewData"></div>
+        </article>
+        <article style="margin-top: 18px">
+          <h2>参考价格同步</h2>
+          <p id="syncInfo"></p>
+          <p class="muted">
+            每天按雅加达时间 01:15 和 06:15
+            检查。仅展示两家官方店同款、当日有效的标准单台价格均值，按印尼盾取整。缺少任一来源时保留询价。
+          </p>
         </article>
       </section>
       <section id="geo" hidden>
@@ -932,6 +957,82 @@
             : empty("此时间范围暂无已发布数据"))
         );
       }
+      function editorial(d) {
+        const r = d.report;
+        const labels = {
+          unconfigured: "尚未配置两家官方店的只读价格源。",
+          pending: "等待当天同步。",
+          failed: "价格源访问失败或店铺不符。",
+          missing: "暂无符合要求的同款价格。",
+          ready: "已匹配 " + d.count + " 款机型。",
+        };
+        $("syncInfo").textContent = labels[d.priceStatus];
+        $("range").textContent =
+          (d.saved ? "周报" : "当前预览") +
+          " · " +
+          r.span.start +
+          " 至 " +
+          r.span.end +
+          " WIB";
+        $("reviewData").innerHTML =
+          (r.ready
+            ? r.advice.length
+              ? r.advice
+                  .map((item) => {
+                    const [a, b] = item.stats;
+                    return (
+                      '<div style="margin:20px 0;overflow-wrap:anywhere"><h2>' +
+                      esc(item.model) +
+                      " · " +
+                      esc(item.title) +
+                      "</h2><p>浏览量 " +
+                      a.views +
+                      " → " +
+                      b.views +
+                      "，采购点击 " +
+                      a.clicks +
+                      " → " +
+                      b.clicks +
+                      "。请先核对询价入口、库存与促销变动。</p><p>原文 · " +
+                      esc(item.previous) +
+                      '</p><p style="background:#e7f4ff;padding:12px">待审补充 · ' +
+                      esc(item.addition) +
+                      '</p><a target="_blank" rel="noopener" href="/resources/#' +
+                      encodeURIComponent(item.slug) +
+                      '">对照原页 ↗</a></div>'
+                    );
+                  })
+                  .join("")
+              : empty("本周暂无达到复核条件的型号，保留现有内容。")
+            : empty(
+                "继续观察。" +
+                  (r.first
+                    ? "印尼语浏览记录始于 " +
+                      r.first +
+                      "，尚未覆盖 56 个完整日。"
+                    : "尚无印尼语浏览记录。"),
+              )) +
+          '<p class="muted">两期浏览各不少于 100、前期采购点击至少 5 次，且每次浏览对应的采购点击数下降至少 30% 时提示复核。</p><br><h2>印尼非品牌搜索</h2>' +
+          (!d.searchReady
+            ? empty("尚未连接 Google Search Console。")
+            : r.status !== "connected"
+              ? empty(
+                  r.status === "failed"
+                    ? "本期同步失败，请核对授权。"
+                    : "等待定时检查。",
+                )
+              : r.search.length
+                ? table(
+                    ["页面", "查询", "上期点击率", "本期点击率"],
+                    r.search.map((s) => [
+                      s.page,
+                      s.query,
+                      (100 * s.before).toFixed(2) + "%",
+                      (100 * s.after).toFixed(2) + "%",
+                    ]),
+                  )
+                : empty("本期未发现排名接近但点击率明显下降的可比查询。"));
+      }
       async function load() {
         const v = ++version,
           days = $("days").value;
@@ -941,7 +1042,11 @@
         $("range").textContent = "正在更新…";
         document.querySelectorAll("section").forEach((s) => (s.hidden = true));
         try {
-          if (tab === "seo") {
+          if (tab === "editorial") {
+            const result = await request("editorial");
+            if (v !== version) return;
+            editorial(result);
+          } else if (tab === "seo") {
             const result = await request("search?days=" + days);
             if (v !== version) return;
             $("searchData").innerHTML = search(result);
@@ -1029,7 +1134,8 @@
               .forEach((btn) => btn.classList.toggle("active", btn === b));
             $("days").options[0].textContent = tab === "seo" ? "单日" : "今天";
             $("lang").hidden = tab !== "overview";
-            $("download").hidden = tab === "seo";
+            $("days").hidden = tab === "editorial";
+            $("download").hidden = tab === "seo" || tab === "editorial";
             load();
           }),
       );

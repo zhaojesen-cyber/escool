@@ -1,3 +1,4 @@
+import { configured } from "./updates.js";
 import { searchReport } from "./search.js";
 
 const sessionName = "__Host-escool_ops";
@@ -131,6 +132,14 @@ export async function admin(request, env, url, { login, dashboard }) {
   if (!post && path === "/admin/session") return respond(null, 204);
   if (!post && path === "/admin/stats")
     return json(await db.stats(days, locale));
+  if (!post && path === "/admin/editorial") {
+    const result = await db.editorial();
+    return json({
+      ...result,
+      priceStatus: configured(env) ? result.priceStatus : "unconfigured",
+      searchReady: !!env.GSC_SERVICE_ACCOUNT,
+    });
+  }
   if (!post && path === "/admin/search") {
     try {
       return json(await searchReport(env, days));

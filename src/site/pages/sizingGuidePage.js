@@ -9,6 +9,8 @@ export function sizingGuidePage({ GUIDES, T, t, I, path, link, find }) {
     <section class="guide-block" id="${id}" aria-labelledby="${id}-heading">
       <h2 id="${id}-heading" tabindex="-1">${t(h)}</h2>
       <p>${t(p)}</p>
+      ${id==="installation" ? `<div class="guide-example"><p>${T("仅有桶装水时，比较以下两款支持桶装水的机型，核实排水和检修空间。","For bottled water only, compare these two compatible models. Confirm drainage and service access.","Jika hanya ada air galon, bandingkan kedua model berikut. Pastikan pembuangan dan ruang servis.")}</p>
+        ${["es48a","es48b"].map(k=>link("product",find(k).code+" · "+find(k).production+" kg/24h · "+T("储冰","Storage","Bak")+" "+find(k).storage+" kg","text",k)).join(" ")}</div>`:""}
       ${id === "daily-demand" ? `<div class="guide-example">
         <p>${T("以咖啡店每天售出 200 杯为例", "Example for a café serving 200 drinks a day", "Contoh untuk kafe yang menjual 200 gelas per hari")}</p>
         <strong>${T("200 杯 × 150 克 = 30 公斤", "200 drinks × 150 g = 30 kg", "200 gelas × 150 g = 30 kg")}</strong>

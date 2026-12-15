@@ -1,3 +1,9 @@
+import {
+  configured,
+  visiblePrices,
+  scheduledUpdate,
+  review,
+} from "./updates.js";
 import { DurableObject } from "cloudflare:workers";
 import { init, count, report, parseEvent, dayAt } from "./metrics.js";
 import { admin } from "./admin.js";
@@ -13,6 +19,49 @@ export class PurchaseClickCounter extends DurableObject {
       clicks INTEGER NOT NULL, PRIMARY KEY (day, model, locale)
     )`);
     init(this.sql);
+  }
+  savePrices(data) {
+    return this.ctx.storage.put("prices", data);
+  }
+  async publicPrices() {
+    return visiblePrices(await this.ctx.storage.get("prices"));
+  }
+  readReview() {
+    return this.ctx.storage.get("weekly");
+  }
+  reportReview(search = []) {
+    const first = this.sql
+      .exec(
+        "SELECT MIN(day) AS day FROM site_counts WHERE locale='id' AND kind='view'",
+      )
+      .toArray()[0].day;
+    const rows = this.sql
+      .exec(
+        `SELECT day,page,'view' AS kind,SUM(n) AS n FROM site_counts WHERE locale='id' AND kind='view' AND day BETWEEN ? AND ? GROUP BY day,page
+      UNION ALL SELECT day,model,'sales',clicks FROM daily_clicks WHERE locale='id' AND day BETWEEN ? AND ?`,
+        dayAt(-56),
+        dayAt(-1),
+        dayAt(-56),
+        dayAt(-1),
+      )
+      .toArray();
+    return review(rows, first, Date.now(), search);
+  }
+  updateReview(status, search) {
+    return this.ctx.storage.put("weekly", {
+      ...this.reportReview(search),
+      status,
+    });
+  }
+  async editorial() {
+    const last = await this.readReview();
+    const prices = await this.ctx.storage.get("prices");
+    return {
+      report: last || this.reportReview(),
+      saved: !!last,
+      priceStatus: prices?.day === dayAt() ? prices.state : "pending",
+      count: Object.keys(visiblePrices(prices)).length,
+    };
   }
   record(model, locale, kind = "sales", source = "none") {
     count(this.sql, model, locale, kind, source);
@@ -60,8 +109,27 @@ export class PurchaseClickCounter extends DurableObject {
 }
 
 export default {
+  async scheduled(_event, env) {
+    await scheduledUpdate(env);
+  },
   async fetch(request, env) {
     const url = new URL(request.url);
+    if (url.pathname === "/api/prices") {
+      if (request.method !== "GET") return new Response(null, { status: 405 });
+      try {
+        const prices = configured(env)
+          ? await env.PURCHASE_CLICKS.getByName("purchasing").publicPrices()
+          : {};
+        return Response.json(prices, {
+          headers: { "Cache-Control": "no-store" },
+        });
+      } catch {
+        return Response.json(
+          {},
+          { status: 503, headers: { "Cache-Control": "no-store" } },
+        );
+      }
+    }
     if (url.pathname === "/admin" || url.pathname.startsWith("/admin/")) {
       try {
         return await admin(request, env, url, { login, dashboard });

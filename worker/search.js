@@ -45,7 +45,7 @@ async function tokenFor(account) {
   if (!response.ok || !token) throw Error("Authorization failed");
   return token;
 }
-export async function searchReport(env, days) {
+export async function searchReport(env, days, weekly = false) {
   if (!env.GSC_SERVICE_ACCOUNT) return { state: "unconfigured" };
   const access = await tokenFor(JSON.parse(env.GSC_SERVICE_ACCOUNT));
   const property = env.GSC_PROPERTY || "sc-domain:escool.id";
@@ -60,7 +60,7 @@ export async function searchReport(env, days) {
     }).format(now - offset * 86400000);
   const startDate = date(days + 2),
     endDate = date(3);
-  const query = async (dimensions) => {
+  const query = async (dimensions, offset = 0) => {
     const response = await fetch(url, {
       method: "POST",
       headers: {
@@ -68,11 +68,26 @@ export async function searchReport(env, days) {
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        startDate,
-        endDate,
+        startDate: date(days + 2 + offset),
+        endDate: date(3 + offset),
+        ...(weekly
+          ? {
+              dimensionFilterGroups: [
+                {
+                  filters: [
+                    {
+                      dimension: "country",
+                      operator: "equals",
+                      expression: "idn",
+                    },
+                  ],
+                },
+              ],
+            }
+          : {}),
         dimensions,
         type: "web",
-        rowLimit: 50,
+        rowLimit: weekly ? 500 : 50,
       }),
       redirect: "error",
       signal: AbortSignal.timeout(10000),
@@ -80,6 +95,13 @@ export async function searchReport(env, days) {
     if (!response.ok) throw Error("Report unavailable");
     return (await response.json()).rows || [];
   };
+  if (weekly) {
+    const [current, previous] = await Promise.all([
+      query(["page", "query"]),
+      query(["page", "query"], days),
+    ]);
+    return { current, previous };
+  }
   const [summary, queries] = await Promise.all([query([]), query(["query"])]);
   return {
     state: "connected",

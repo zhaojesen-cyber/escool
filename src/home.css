@@ -489,3 +489,155 @@ html[lang="zh-CN"] .soocool-site .home-page .hero h1 {
     padding: 32px 24px;
   }
 }
+
+/* Ice-blue bands use the original hero and carousel geometry. */
+.soocool-site .home-page {
+  --ice-texture: url(/assets/ice-blue-1672.webp);
+}
+.soocool-site .home-page .hero.home-band {
+  --band-color: #eef7ff;
+  isolation: isolate;
+}
+.soocool-site .home-page .hero.home-band::before,
+.soocool-site .home-page .home-selector.home-band::before,
+.soocool-site .home-page .home-reviews.home-band::before {
+  content: "";
+  display: block;
+  position: absolute;
+  pointer-events: none;
+  inset: 0 auto 0 50%;
+  width: 100vw;
+  transform: translateX(-50%);
+  z-index: -1;
+}
+.soocool-site .home-page .hero.home-band::before {
+  background:
+    linear-gradient(
+      90deg,
+      #f4faffeb 0%,
+      #f4faffda 30%,
+      #edf9ff99 44%,
+      transparent 69%
+    ),
+    radial-gradient(ellipse 25% 14% at 59% 94%, #e3f4ffeb, transparent),
+    var(--ice-texture) center/100% 100% no-repeat;
+}
+.soocool-site .home-page .hero > .hero-ice {
+  background: radial-gradient(
+    ellipse at 50% 49%,
+    #e7faff33 15%,
+    transparent 75%
+  );
+}
+.soocool-site .home-page .hero-ice:after {
+  border-color: #ffffff38;
+}
+.soocool-site .home-page .ice-scene-wordmark {
+  text-shadow:
+    0 0 9px #effaff,
+    0 0 4px white;
+}
+.soocool-site .home-page .ice-scene-wordmark span,
+.soocool-site .home-page .ice-scene-wordmark strong {
+  color: #123d66;
+}
+.soocool-site .home-page .trust-strip {
+  --band-color: #e3f2fe;
+  border-color: #d2e9fb;
+}
+.soocool-site .home-page .range-commercial {
+  background: radial-gradient(
+    ellipse at 62% 26%,
+    white,
+    #dceefc 45%,
+    #eff8ff 85%
+  );
+  border-color: #d2e7fa;
+}
+.soocool-site .home-page .range-home {
+  background: #f2f8fc;
+}
+.soocool-site .home-page .range-modular {
+  background: #eef3f8;
+}
+.soocool-site .home-page .home-selector.home-band,
+.soocool-site .home-page .home-reviews.home-band {
+  position: relative;
+  isolation: isolate;
+}
+.soocool-site .home-page .home-selector.home-band::before {
+  background:
+    linear-gradient(112deg, #d7ecff 0%, #e2f3ffed 44%, #b8defbcc 100%),
+    var(--ice-texture) center/cover;
+}
+.soocool-site .home-page .home-selector h2 {
+  color: #0b447d;
+}
+.soocool-site .home-page .home-selector .lead {
+  color: #355774;
+}
+.soocool-site .home-page .home-selector > .hero-carousel {
+  background: #f7fcffde;
+  border-color: white;
+  box-shadow: 0 20px 50px #225c9620;
+}
+.soocool-site .home-page .home-manufacturing {
+  --band-color: #eff3f7;
+}
+.soocool-site .home-page .home-services .simple-card {
+  border-color: #7cb8eb;
+}
+.soocool-site .home-page .home-services .icon-box {
+  background: #dfedff;
+  color: #115c9c;
+}
+.soocool-site .home-page .home-reviews.home-band::before {
+  background: linear-gradient(115deg, #e4f5fa, #edf8ff 55%, #dfedf9);
+}
+.soocool-site .home-page .rating-card {
+  border-color: #92c4dc;
+}
+.soocool-site .home-page .home-contact .cta-band {
+  background:
+    linear-gradient(104deg, #103e71f7, #1263a1fa 53%, #166da6ab),
+    var(--ice-texture) center 75% / cover;
+  color: white;
+}
+.soocool-site .home-page .home-contact .cta-band h2 {
+  color: white;
+}
+.soocool-site .home-page .home-contact .cta-band p {
+  color: #e0f1ff;
+}
+.soocool-site .home-page .home-contact .cta-band .btn {
+  background: white;
+  border-color: white;
+  color: #125b9e;
+}
+.soocool-site #main:has(.home-page) + #footer .footer {
+  background: #edf3f8 !important;
+}
+
+.soocool-site .home-page .home-selector.home-band {
+  overflow: visible;
+}
+@media (max-width: 900px) {
+  .soocool-site .home-page {
+    --ice-texture: url(/assets/ice-blue-840.webp);
+    --ice-height: 350px;
+    --ice-width: 100%;
+  }
+  .soocool-site .home-page .hero.home-band::before {
+    background:
+      linear-gradient(to bottom, transparent 60%, #f3faff 100%) center top/100%
+        var(--ice-height) no-repeat,
+      var(--ice-texture) right top/var(--ice-width) var(--ice-height) no-repeat,
+      #f3faff;
+  }
+}
+@media (max-width: 640px) {
+  .soocool-site .home-page {
+    --ice-height: 290px;
+    --ice-width: auto;
+  }
+}

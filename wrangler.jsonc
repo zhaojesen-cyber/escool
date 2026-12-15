@@ -1,6 +1,7 @@
 {
   "name": "escool",
   "compatibility_date": "2025-12-01",
+  "triggers": { "crons": ["15 18,23 * * *"] },
   "assets": {
     "directory": "./dist",
     "not_found_handling": "404-page",
@@ -8,6 +9,7 @@
     "binding": "ASSETS",
     "run_worker_first": [
       "/api/events/*",
+      "/api/prices",
       "/admin",
       "/admin/*"
     ]

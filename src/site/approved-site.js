@@ -1,3 +1,8 @@
+import {revealTopic} from "./knowledge/hub.js";
+import {mountTools} from "./tools/controller.js";
+import {defaults} from "./tools/selector.js";
+import {blankCost} from "./tools/cost.js";
+import {priceText} from "./tools/prices.js";
 import { monitor } from "./traffic.js";
 import { readEntryState, saveCompare, getChoicePath } from "./browser-state";
 import * as pageTemplates from "./pages/index.js";
@@ -20,7 +25,7 @@ const state = {
   compare: [],
   tab: "specs",
   scenario: "cafe",
-  calc: { cups: 200, grams: 150, peak: 80, margin: 25 },
+  prices: {},
   draft: "",
   forms: { product: {}, service: {} },
 };
@@ -414,8 +419,11 @@ function specs(p) {
 function art(p, hero = false) {
   return `<div class="product-art"><img src="${esc(p.image)}" alt="SOOCOOL ${esc(p.code)} ${esc(productTitle(p))}${p.sharedPhoto ? " " + T("同系列外观", "series appearance", "tampilan seri") : ""}" ${hero ? 'fetchpriority="high"' : 'loading="lazy"'} width="700" height="900"></div>`;
 }
+function priceSlot(p) {
+  return `<span class="price-line" data-price="${p.id}">${priceText(state.prices[p.id],T)}</span>`;
+}
 function card(p) {
-  return `<article class="product-card"><a class="product-visual" href="${path("product", p.id)}" aria-label="${esc(p.code)}">${art(p)}${p.sharedPhoto ? `<span class="art-label">${T("同系列外观", "Series appearance", "Tampilan seri")}</span>` : ""}</a><div class="product-info"><div class="kicker">${categoryName(p)}</div><h3><a href="${path("product", p.id)}">${p.code}</a></h3><p>${productDesc(p)}</p><div class="product-meta"><div><small>${T("制冰量", "Daily production", "Kapasitas Produksi Es")}</small><strong>${p.production} kg / 24h</strong></div><div><small>${T("储冰容量", "Ice storage", "Kapasitas Penampung Es")}</small><strong>${p.storage} kg</strong></div></div><div class="product-bottom">${link("product", T("查看详情", "View details", "Lihat detail"), "text", p.id)}<button class="check-button ${state.compare.includes(p.id) ? "selected" : ""}" data-action="compare" data-value="${p.id}" aria-pressed="${state.compare.includes(p.id)}">${I(state.compare.includes(p.id) ? "tickbox" : "square")}${T("对比", "Compare", "Bandingkan")}</button></div></div></article>`;
+  return `<article class="product-card"><a class="product-visual" href="${path("product", p.id)}" aria-label="${esc(p.code)}">${art(p)}${p.sharedPhoto ? `<span class="art-label">${T("同系列外观", "Series appearance", "Tampilan seri")}</span>` : ""}</a><div class="product-info"><div class="kicker">${categoryName(p)}</div><h3><a href="${path("product", p.id)}">${p.code}</a></h3><p>${productDesc(p)}</p><div class="product-meta"><div><small>${T("制冰量", "Daily production", "Kapasitas Produksi Es")}</small><strong>${p.production} kg / 24h</strong></div><div><small>${T("储冰容量", "Ice storage", "Kapasitas Penampung Es")}</small><strong>${p.storage} kg</strong></div></div>${route.page==="products"?priceSlot(p):""}<div class="product-bottom">${link("product", T("查看详情", "View details", "Lihat detail"), "text", p.id)}<button class="check-button ${state.compare.includes(p.id) ? "selected" : ""}" data-action="compare" data-value="${p.id}" aria-pressed="${state.compare.includes(p.id)}">${I(state.compare.includes(p.id) ? "tickbox" : "square")}${T("对比", "Compare", "Bandingkan")}</button></div></div></article>`;
 }
 function header() {
   const nav = NAV.map(
@@ -633,30 +641,6 @@ function productsPage() {
 function productPage() {
   return pageTemplates.productPage(pageContext());
 }
-function calcNumbers() {
-  const { cups, grams, peak, margin } = state.calc;
-  const valid =
-    Object.values(state.calc).every(Number.isFinite) &&
-    cups > 0 &&
-    cups <= 100000 &&
-    grams > 0 &&
-    grams <= 5000 &&
-    peak > 0 &&
-    peak <= cups &&
-    margin >= 0 &&
-    margin <= 200;
-  return {
-    valid,
-    daily: ((cups * grams) / 1000) * (1 + margin / 100),
-    peak: (peak * grams) / 1000,
-  };
-}
-function calcResult() {
-  const n = calcNumbers();
-  return n.valid
-    ? `<strong>${n.daily.toLocaleString(lang, { maximumFractionDigits: 1 })} kg / ${T("天", "day", "hari")}</strong><p>${T("高峰一小时取冰", "Peak-hour ice demand", "Kebutuhan es satu jam sibuk")}: ${n.peak.toLocaleString(lang, { maximumFractionDigits: 1 })} kg</p><p>${T("按输入的杯量、单杯加冰量和余量估算，仅包含饮品用冰。需另计厨房及其他用冰，高峰供冰还需核对储冰与实际产冰速度。", "Estimate from the entered drink count, ice per drink and buffer; beverage use only. Add kitchen and other use separately, and check storage and actual replenishment for peak hours.", "Perkiraan dari jumlah minuman, es per minuman, serta cadangan; hanya penggunaan minuman. Tambahkan dapur dan penggunaan lain, lalu periksa penyimpanan serta pengisian saat jam sibuk.")}</p>`
-    : `<p role="alert">${T("请填写有效数值。杯量和克数须大于0，高峰杯量不得超过每日杯量，余量为0–200%。", "Enter valid numbers. Drinks and grams must be positive, peak drinks cannot exceed daily drinks, and buffer must be 0–200%.", "Masukkan angka yang valid. Minuman dan gram harus positif, minuman jam sibuk tidak boleh melebihi harian, dan cadangan 0–200%.")}</p>`;
-}
 function solutionsPage() {
   return pageTemplates.solutionsPage(pageContext());
 }
@@ -744,7 +728,7 @@ function resourcesPage() {
 function form(service = false, prefill = "") {
   const current = state.forms[service ? "service" : "product"];
   const value = (key) => esc(current[key] || "");
-  return `<form data-inquiry="${service ? "service" : "product"}" novalidate><div class="form-grid"><label class="field">${T("姓名", "Name", "Nama")} *<input name="name" value="${value("name")}" autocomplete="name" required maxlength="120"></label><label class="field">${T("城市", "City", "Kota")} *<input name="city" value="${value("city")}" required maxlength="120" placeholder="Jakarta / Surabaya / …"></label><label class="field">${T("联系方式", "Your contact", "Kontak Anda")} *<input name="contact" value="${value("contact")}" required maxlength="150" placeholder="${T("邮箱或含国家码的电话号码", "Email or phone with country code", "Email atau nomor dengan kode negara")}"></label><label class="field">${service ? T("型号 / 序列号", "Model / serial number", "Model / nomor seri") : T("公司 / 门店（选填）", "Company / store (optional)", "Perusahaan / toko (opsional)")}<input name="company" value="${value("company")}" maxlength="180"></label><label class="field full">${service ? T("故障现象与发生时间", "Symptoms and timing", "Gejala dan waktu") : T("采购或合作需求", "Purchasing or partnership needs", "Kebutuhan pembelian atau kemitraan")} *<textarea name="need" required maxlength="5000" rows="5">${value("need")}</textarea></label></div><label class="checkbox-line"><input type="checkbox" name="consent" ${current.consent ? "checked" : ""} required><span>${T("我同意将以上内容用于回复本次咨询。", "I agree to use these details to respond to this enquiry.", "Saya setuju informasi ini digunakan untuk menanggapi permintaan ini.")} <button type="button" data-action="legal" data-value="privacy" style="text-decoration:underline">${T("隐私说明", "Privacy notice", "Kebijakan Privasi")}</button></span></label><div class="form-error" role="alert" id="inquiry-error"></div><button class="btn primary full" type="submit">${T("继续发送咨询", "Continue to send", "Lanjutkan pengiriman")}${I("arrow")}</button><p class="form-hint">${T("下一步选择 WhatsApp 或邮件，确认消息后发送。", "Choose WhatsApp or email next, then confirm and send the message.", "Pilih WhatsApp atau email berikutnya, lalu konfirmasikan dan kirim pesan.")}</p></form>`;
+  return `<form data-inquiry="${service ? "service" : "product"}" novalidate><div class="form-grid"><label class="field">${T("姓名", "Name", "Nama")} *<input name="name" value="${value("name")}" autocomplete="name" required maxlength="120"></label><label class="field">${T("城市", "City", "Kota")} *<input name="city" value="${value("city")}" required maxlength="120" placeholder="Jakarta / Surabaya / …"></label><label class="field">${T("联系方式", "Your contact", "Kontak Anda")} *<input name="contact" value="${value("contact")}" required maxlength="150" placeholder="${T("邮箱或含国家码的电话号码", "Email or phone with country code", "Email atau nomor dengan kode negara")}"></label><label class="field">${service ? T("型号 / 序列号", "Model / serial number", "Model / nomor seri") : T("公司 / 门店（选填）", "Company / store (optional)", "Perusahaan / toko (opsional)")}<input name="company" value="${value("company")}" maxlength="180"></label>${service ? "" : `<label class="field">${T("采购数量（选填）","Units (optional)","Jumlah unit (opsional)")}<input name="quantity" type="number" min="1" max="1000000" step="1" value="${value("quantity")}"></label><label class="field">${T("定制要求（选填）","Custom requirements (optional)","Kebutuhan khusus (opsional)")}<input name="custom" maxlength="300" value="${value("custom")}"></label>`}<label class="field full">${service ? T("故障现象与发生时间", "Symptoms and timing", "Gejala dan waktu") : T("采购或合作需求", "Purchasing or partnership needs", "Kebutuhan pembelian atau kemitraan")} *<textarea name="need" required maxlength="5000" rows="5">${value("need")}</textarea></label></div><label class="checkbox-line"><input type="checkbox" name="consent" ${current.consent ? "checked" : ""} required><span>${T("我同意将以上内容用于回复本次咨询。", "I agree to use these details to respond to this enquiry.", "Saya setuju informasi ini digunakan untuk menanggapi permintaan ini.")} <button type="button" data-action="legal" data-value="privacy" style="text-decoration:underline">${T("隐私说明", "Privacy notice", "Kebijakan Privasi")}</button></span></label><div class="form-error" role="alert" id="inquiry-error"></div><button class="btn primary full" type="submit">${T("继续发送咨询", "Continue to send", "Lanjutkan pengiriman")}${I("arrow")}</button><p class="form-hint">${T("下一步选择 WhatsApp 或邮件，确认消息后发送。", "Choose WhatsApp or email next, then confirm and send the message.", "Pilih WhatsApp atau email berikutnya, lalu konfirmasikan dan kirim pesan.")}</p></form>`;
 }
 function contactPage() {
   return pageTemplates.contactPage(pageContext());
@@ -817,7 +801,7 @@ function compareBody() {
     )
     .join(
       "",
-    )}<tr><th>${T("报价", "Quotation", "Penawaran")}</th>${ps.map((p) => `<td>${btn(T("咨询报价", "Request quote", "Minta penawaran"), "product-inquiry", p.id, "secondary small", null)}</td>`).join("")}</tr></tbody></table></div>`;
+    )}<tr><th>${T("报价", "Quotation", "Penawaran")}</th>${ps.map((p) => `<td>${priceSlot(p)}${btn(T("咨询报价", "Request quote", "Minta penawaran"), "product-inquiry", p.id, "secondary small", null)}</td>`).join("")}</tr></tbody></table></div>`;
 }
 function drawModal() {
   if (!modal) return;
@@ -1111,14 +1095,15 @@ function pageContext() {
     categoryName,
     inlet,
     productGrid,
-    calcNumbers,
-    calcResult,
+    priceSlot,
     guideBody,
     notFound,
   };
 }
 
 export function renderMarkup(context) {
+  state.selection = defaults();
+  state.roi = blankCost();
   lang = context.locale;
   route = { page: context.page, id: context.id };
   const chrome = header();
@@ -1144,6 +1129,13 @@ export function mountSite(context) {
   const listen = (target, event, handler) =>
     target.addEventListener(event, handler, { signal: abort.signal });
   monitor(context, listen, CONTACT);
+  state.selection = defaults(state.scenario);
+  if(context.page==="solutions"){
+    const picked=find(new URLSearchParams(location.search).get("model"));
+    if(picked)state.roi.model=picked.id;
+  }
+  const contextTools = pageContext();
+  mountTools(contextTools, listen, openModal);
   listen(document, "click", (e) => {
     const el = e.target.closest("[data-action]");
     if (!el) {
@@ -1192,6 +1184,10 @@ export function mountSite(context) {
         render(true);
         break;
       case "scenario": {
+        if(state.scenario!==value){
+          const prev=state.selection;
+          state.selection={...prev,scenario:value,step:prev.step?1:0,water:"",mode:value==="cafe"?"cups":"kg"};
+        }
         state.scenario = value;
         const url = new URL(location.href);
         url.searchParams.set("scenario", value);
@@ -1274,27 +1270,6 @@ export function mountSite(context) {
           ),
         });
         break;
-      case "calc-inquiry": {
-        const n = calcNumbers();
-        if (!n.valid) {
-          toast(
-            T(
-              "请先填写有效数值。",
-              "Please enter valid values first.",
-              "Masukkan nilai yang valid terlebih dahulu.",
-            ),
-          );
-          break;
-        }
-        openModal("inquiry", {
-          prefill: T(
-            `饮品用冰估算：${state.calc.cups} 杯/天，每杯 ${state.calc.grams} g，余量 ${state.calc.margin}%，合计 ${n.daily.toFixed(1)} kg/天，高峰 ${n.peak.toFixed(1)} kg/小时。请协助核对型号与储冰配置。`,
-            `Beverage estimate: ${state.calc.cups} drinks/day, ${state.calc.grams} g/drink, ${state.calc.margin}% buffer, ${n.daily.toFixed(1)} kg/day and ${n.peak.toFixed(1)} kg in the peak hour. Please help check production and storage.`,
-            `Perkiraan minuman: ${state.calc.cups}/hari, ${state.calc.grams} g/minuman, cadangan ${state.calc.margin}%, ${n.daily.toFixed(1)} kg/hari dan ${n.peak.toFixed(1)} kg saat jam sibuk. Mohon bantu periksa produksi dan penyimpanan.`,
-          ),
-        });
-        break;
-      }
       case "wa":
         openModal("wa");
         break;
@@ -1364,11 +1339,6 @@ export function mountSite(context) {
       $("#product-count").textContent =
         filtered().length + " " + T("款型号", "models", "model");
     }
-    if (e.target.dataset.calc) {
-      state.calc[e.target.dataset.calc] =
-        e.target.value === "" ? NaN : Number(e.target.value);
-      $("#calc-output").innerHTML = calcResult();
-    }
   });
   listen(document, "change", (e) => {
     const f = e.target.closest("[data-inquiry]");
@@ -1409,6 +1379,8 @@ export function mountSite(context) {
         "Enter a valid email or a phone number starting with + and the country code.",
         "Masukkan email yang valid atau nomor telepon diawali + dan kode negara.",
       );
+    else if (f.elements.namedItem("quantity")?.validity.valid === false)
+      error = T("请填写有效的采购台数。","Enter a valid whole number of units.","Masukkan jumlah unit berupa bilangan bulat positif.");
     else if (!v.consent)
       error = T(
         "请同意将信息用于回复本次咨询。",
@@ -1442,6 +1414,8 @@ export function mountSite(context) {
               ],
             ]
           : []),
+        ...(v.quantity ? [[T("数量", "Units", "Jumlah unit"), v.quantity]] : []),
+        ...(v.custom ? [[T("定制要求", "Custom requirements", "Kebutuhan khusus"), v.custom]] : []),
         [T("需求", "Requirements", "Kebutuhan"), v.need],
       ]
         .map(([k, v]) => k + ": " + String(v).trim())
@@ -1485,7 +1459,12 @@ export function mountSite(context) {
   });
 
   render(true);
+  if (context.page === "resources") {
+    revealTopic();
+    listen(window, "hashchange", revealTopic);
+  }
   return () => {
+    contextTools.stopPrices?.();
     abort.abort();
     stopHero();
     stopIceScene();
