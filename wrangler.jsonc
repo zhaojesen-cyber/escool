@@ -7,7 +7,9 @@
     "html_handling": "auto-trailing-slash",
     "binding": "ASSETS",
     "run_worker_first": [
-      "/api/events/purchase-whatsapp/*"
+      "/api/events/*",
+      "/admin",
+      "/admin/*"
     ]
   },
   "main": "worker/index.js",
@@ -25,6 +27,19 @@
       "new_sqlite_classes": [
         "PurchaseClickCounter"
       ]
+    }
+  ],
+  "vars": {
+    "ADMIN_ORIGIN": "https://escool.id",
+    "ADMIN_KEY_SHA256": "f07cc12caddfe5f04d845b1e96fa053bed52fd2bae8028151c8a2410c3e0cbf3"
+  },
+  "rules": [
+    {
+      "type": "Text",
+      "globs": [
+        "**/*.html"
+      ],
+      "fallthrough": true
     }
   ]
 }

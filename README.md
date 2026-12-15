@@ -62,9 +62,20 @@ docker run --rm -p 8080:80 soocool-web
 
 HTTPS is terminated by Cloudflare or an upstream proxy. Container logs go to stdout/stderr. Docker configuration is provided; verify the container in an environment with Docker installed.
 
+## Private operations dashboard (Cloudflare Worker)
+
+The production entry is `/admin/`. It has no site navigation or sitemap entry. Worker routing protects both the HTML and every data request on the exact configured origin. No admin page or data is bundled into the public Vite build. Static-only Docker hosting has no dashboard or site-wide analytics backend.
+
+- Use one randomly generated 32-byte admin key encoded as 64 lowercase hex characters. Only the SHA-256 verifier of those ASCII characters (without a newline) belongs in `ADMIN_KEY_SHA256`. Never use a human password. Keep the original outside the checkout in a private password manager. The verifier is public. Rotate by replacing it and deploying; this invalidates cookies from the previous key. To disable access, remove the verifier. Do not restore an old verifier when rolling back.
+- Sessions use an opaque Secure, HttpOnly, SameSite=Strict host-only cookie with an eight-hour absolute limit. Logout revokes the hashed token in the existing Durable Object. Login throttling is best effort per Worker isolate. Admin endpoints require same-origin POST for writes and prohibit caching.
+- `src/site/traffic.js` sends fixed event codes only. Browser views count visible page loads, not unique people. External referrers are grouped in the browser and can be absent. Anonymous events can be repeated or blocked. No form fields, visitor IDs or raw referring URLs go into the aggregate tables. Never treat a click as a signed order. The storefront metric counts outbound clicks, not successful arrivals.
+- `worker/metrics.js` reads the existing `daily_clicks` rows alongside new `site_counts`, grouped by Jakarta calendar day. The controls cover today, 7, 28 or 90 days. Aggregate data is retained until removed by the operator. SEO and AI samples are site-wide. AI observations are administrator-entered outcomes for fixed prompts, one per day, engine and question. They are separate from actual web referrals. No AI service or paid model is called.
+- Optional Google integration: enable the Search Console API and give a dedicated service account restricted read access to the verified site. Set its JSON as the Cloudflare Worker **secret** `GSC_SERVICE_ACCOUNT`, never in Git or a frontend variable. Default property is `sc-domain:escool.id`. For a URL-prefix property set `GSC_PROPERTY` to its exact verified URL. The Google tab queries web totals and the top 50 queries for a Pacific-time window ending three days ago. No credentials means an explicit unconnected state. Search queries remain outside the analytics database.
+- Local checks: run `npm run check`, then `npx wrangler dev --local` with a loopback `ADMIN_ORIGIN` and a disposable test verifier in ignored `.dev.vars`. Never use the production key locally. Verify a signed-out stats request returns 401, both origins and credentials are checked, filters and CSV match test counts, and logout invalidates the previous session. Test events only on local data.
+
 ## Purchasing WhatsApp clicks
 
-On ES-48A and ES-48B product pages, opening the final purchasing WhatsApp link records one click. Opening the quote form, emailing, and after-sales links do not count. The source page and language identify the click. No message, contact details, visitor identifier or cookie is stored with it. A click does not confirm that a message was sent.
+Originally only ES-48A and ES-48B tracked purchasing WhatsApp clicks. The Worker now counts final purchasing links across all pages. The model field identifies the source model or page. Opening the quote form, emailing, and after-sales links do not count. The source page and language identify the click. No message, contact details, visitor identifier or cookie is stored with it. A click does not confirm that a message was sent.
 
 In the production Cloudflare account, open **Durable Objects → PurchaseClickCounter → Data Studio**, and enter the object name `purchasing`. The private `daily_clicks` table stores daily counters in Jakarta time. For the most recent 28 calendar days:
 
@@ -75,7 +86,7 @@ WHERE day >= date('now', '+7 hours', '-27 days')
 ORDER BY day DESC, model, locale;
 ```
 
-In the Docker deployment, successful counter requests instead emit a `purchase_whatsapp_click` JSON line to NGINX stdout, available to the deployment's log collector.
+In the Docker deployment, only successful legacy ES-48 counter requests emit a `purchase_whatsapp_click` JSON line to NGINX stdout, available to the deployment's log collector.
 
 ## Rollback
 

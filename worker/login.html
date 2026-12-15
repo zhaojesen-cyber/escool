@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>管理员登录 · SOOCOOL</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      color: #173957;
+      background:
+        radial-gradient(ellipse at 70% 10%, #d5ecff, transparent 60%), #f2f7fc;
+      font:
+        15px/1.6 system-ui,
+        sans-serif;
+      display: grid;
+      place-items: center;
+      min-height: 100svh;
+      padding: 20px;
+    }
+    main {
+      background: white;
+      padding: clamp(25px, 6vw, 44px);
+      border: 1px solid #d5e3ef;
+      border-radius: 20px;
+      box-shadow: 0 18px 70px #18477614;
+      width: min(100%, 425px);
+    }
+    strong {
+      font: 1000 26px Arial;
+      color: #165a9d;
+      letter-spacing: -1px;
+    }
+    h1 {
+      font-size: 25px;
+      margin: 32px 0 18px;
+    }
+    input,
+    button {
+      display: block;
+      border-radius: 9px;
+      font: inherit;
+      width: 100%;
+      min-height: 48px;
+      padding: 10px 14px;
+    }
+    input {
+      margin-top: 8px;
+      border: 1px solid #b9cde0;
+    }
+    button {
+      background: #145da2;
+      color: white;
+      border: 0;
+      cursor: pointer;
+      margin: 20px 0;
+    }
+    small {
+      color: #536e86;
+    }
+    p {
+      color: #a02525;
+    }
+    p:empty {
+      display: none;
+    }
+  </style>
+  <main>
+    <strong>SOOCOOL</strong>
+    <h1>管理员登录</h1>
+    <form action="/admin/login" method="post">
+      <label
+        >管理密钥<input
+          name="key"
+          type="password"
+          autocomplete="current-password"
+          required
+          maxlength="128"
+      /></label>
+      <p role="alert"><!--notice--></p>
+      <button>进入运营看板 →</button>
+    </form>
+    <small>仅限网站管理员使用 · 登录有效期 8 小时</small>
+  </main>
+</html>
