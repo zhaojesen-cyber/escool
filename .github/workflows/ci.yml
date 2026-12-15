@@ -15,6 +15,7 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci --no-audit --no-fund
+      - run: node scripts/check-admin-storage.mjs
       - run: npm run check
         env:
           SITE_URL: https://escool.id

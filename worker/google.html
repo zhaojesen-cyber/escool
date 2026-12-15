@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>管理员登录 · SOOCOOL</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      color: #173957;
+      background:
+        radial-gradient(ellipse at 70% 10%, #d5ecff, transparent 60%), #f2f7fc;
+      font:
+        15px/1.6 system-ui,
+        sans-serif;
+      display: grid;
+      place-items: center;
+      min-height: 100svh;
+      padding: 20px;
+    }
+    main {
+      background: white;
+      padding: clamp(25px, 6vw, 44px);
+      border: 1px solid #d5e3ef;
+      border-radius: 20px;
+      box-shadow: 0 18px 70px #18477614;
+      width: min(100%, 425px);
+    }
+    strong {
+      font: 1000 26px Arial;
+      color: #165a9d;
+      letter-spacing: -1px;
+    }
+    h1 {
+      font-size: 25px;
+      margin: 32px 0 18px;
+    }
+    input,
+    button {
+      display: block;
+      border-radius: 9px;
+      font: inherit;
+      width: 100%;
+      min-height: 48px;
+      padding: 10px 14px;
+    }
+    input {
+      margin-top: 8px;
+      border: 1px solid #b9cde0;
+    }
+    button {
+      background: #145da2;
+      color: white;
+      border: 0;
+      cursor: pointer;
+      margin: 20px 0;
+    }
+    small {
+      color: #536e86;
+    }
+    p {
+      color: #a02525;
+    }
+    p:empty {
+      display: none;
+    }
+  </style>
+  <main>
+    <strong>SOOCOOL</strong>
+    <h1>管理员登录</h1>
+    <div id="googleButton"></div>
+    <p role="alert" id="message">正在加载 Google 登录…</p>
+    <small>仅限已授权的 Google 账号 · 会话有效期 8 小时</small>
+    <div style="margin-top: 20px">
+      <a href="/admin/recovery" style="color: #165a9d">主管理员使用备用密钥</a>
+    </div>
+  </main>
+  <script nonce="NONCE_VALUE">
+    const message = document.getElementById("message");
+    const challenge = "CHALLENGE_VALUE";
+    async function signIn({ credential }) {
+      message.textContent = "正在验证身份…";
+      try {
+        const r = await fetch("/admin/google", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ credential, nonce: challenge }),
+        });
+        if (r.status === 204) {
+          location.replace("/admin/");
+          return;
+        }
+        message.textContent =
+          r.status === 429
+            ? "尝试过于频繁，请稍后再试。"
+            : "登录未通过。请刷新页面并使用已授权的 Google 账号。";
+      } catch {
+        message.textContent = "连接失败，请刷新重试。";
+      }
+    }
+    window.addEventListener("load", () => {
+      try {
+        google.accounts.id.initialize({
+          client_id: "CLIENT_VALUE",
+          callback: signIn,
+          nonce: challenge,
+          auto_select: false,
+        });
+        google.accounts.id.renderButton(
+          document.getElementById("googleButton"),
+          {
+            type: "standard",
+            theme: "outline",
+            size: "large",
+            text: "signin_with",
+            locale: "zh_CN",
+          },
+        );
+        message.textContent = "";
+      } catch {
+        message.textContent = "Google 登录加载失败，请检查网络后刷新。";
+      }
+    });
+  </script>
+  <script
+    nonce="NONCE_VALUE"
+    src="https://accounts.google.com/gsi/client"
+    async
+  ></script>
+</html>

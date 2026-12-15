@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>管理员设置 · SOOCOOL</title>
+    <style>
+      [hidden] {
+        display: none !important;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #f2f7fc;
+        color: #163654;
+        font:
+          15px/1.65 system-ui,
+          sans-serif;
+      }
+      header {
+        background: white;
+        border-bottom: 1px solid #d5e3ef;
+      }
+      main,
+      header div {
+        max-width: 850px;
+        margin: auto;
+        padding: 24px;
+      }
+      header div,
+      .row,
+      form {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+        justify-content: space-between;
+      }
+      header b {
+        color: #165a9d;
+        font: 1000 24px Arial;
+        letter-spacing: -1px;
+      }
+      a {
+        color: #125da0;
+      }
+      h1 {
+        font-size: 26px;
+        margin: 0;
+      }
+      h2 {
+        font-size: 19px;
+        margin: 0;
+      }
+      article {
+        background: white;
+        border: 1px solid #d5e3ef;
+        border-radius: 15px;
+        padding: clamp(16px, 4vw, 28px);
+        margin-top: 20px;
+      }
+      p,
+      small {
+        color: #506d88;
+      }
+      button,
+      input {
+        font: inherit;
+        border-radius: 8px;
+        padding: 10px 14px;
+        border: 1px solid #b7cfe4;
+        min-width: 0;
+      }
+      input {
+        flex: 1 1 260px;
+        width: 100%;
+        color: #163654;
+      }
+      button {
+        background: #145da2;
+        color: white;
+        cursor: pointer;
+        border-color: #145da2;
+      }
+      button:disabled {
+        opacity: 0.6;
+      }
+      .row {
+        border-top: 1px solid #e3ebf3;
+        padding: 16px 0;
+        overflow-wrap: anywhere;
+      }
+      .row button {
+        background: white;
+        color: #a63333;
+        border: 1px solid #e2c5c5;
+      }
+      small {
+        display: block;
+      }
+      #state {
+        color: #185994;
+      }
+      code {
+        overflow-wrap: anywhere;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div><b>SOOCOOL</b><a href="/admin/">返回运营看板</a></div>
+    </header>
+    <main>
+      <h1>管理员设置</h1>
+      <p id="state" role="status">正在读取…</p>
+      <article>
+        <h2>看板成员</h2>
+        <p>
+          普通管理员可查看和导出运营数据、维护 AI
+          抽测记录。只有主管理员能增删成员。移除后所有设备上的登录立即失效。
+        </p>
+        <div id="list"></div>
+        <form id="invite" hidden>
+          <input
+            type="email"
+            id="email"
+            placeholder="输入 Google 主邮箱"
+            aria-label="Google 主邮箱"
+            required
+            maxlength="254"
+          /><button id="submit">添加管理员</button>
+        </form>
+        <small style="margin-top: 12px"
+          >请使用 Gmail 或 Google Workspace 主邮箱。添加后请自行告知成员访问
+          escool.id/admin/，系统不会发邮件。</small
+        >
+      </article>
+      <article id="setup" hidden>
+        <h2>Google 登录</h2>
+        <p id="connection"></p>
+        <details id="guide">
+          <summary>配置 Web 客户端</summary>
+          <p>
+            进入
+            <a
+              href="https://console.cloud.google.com/auth/clients"
+              target="_blank"
+              rel="noopener noreferrer"
+              >Google Auth Platform</a
+            >，选择或新建官网项目，创建 Web 应用客户端，将已授权的 JavaScript
+            来源设为 <code>https://escool.id</code>。这里只需要公开的客户端
+            ID。更换 ID 将结束现有 Google 登录。
+          </p>
+          <form id="clientForm">
+            <input
+              id="client"
+              aria-label="Google Web 客户端 ID"
+              required
+              maxlength="220"
+              placeholder="…apps.googleusercontent.com"
+            /><button>保存客户端 ID</button>
+          </form>
+        </details>
+      </article>
+    </main>
+    <script nonce="NONCE_VALUE">
+      const $ = (id) => document.getElementById(id);
+      let first = false,
+        busy = false;
+      async function sync(input) {
+        if (busy) return;
+        busy = true;
+        $("state").textContent = "正在处理…";
+        try {
+          const r = await fetch(
+            "/admin/accounts",
+            input
+              ? {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify(input),
+                }
+              : { cache: "no-store" },
+          );
+          if (r.status === 401 || r.status === 403) {
+            location.replace("/admin/");
+            return;
+          }
+          if (!r.ok) throw Error();
+          const data = await r.json();
+          first = !data.members.length;
+          $("list").replaceChildren();
+          for (const m of data.members) {
+            const row = document.createElement("div"),
+              label = document.createElement("div"),
+              status = document.createElement("small");
+            row.className = "row";
+            label.textContent = m.email;
+            status.textContent =
+              (m.role === "owner" ? "主管理员" : "管理员") +
+              " · " +
+              (m.last_login
+                ? "上次登录 " + new Date(m.last_login).toLocaleString("zh-CN")
+                : "尚未使用 Google 登录");
+            label.append(status);
+            row.append(label);
+            if (m.role === "admin") {
+              const btn = document.createElement("button");
+              btn.textContent = "移除";
+              btn.onclick = () => {
+                if (
+                  confirm(
+                    "确认移除 " + m.email + " 并结束该账号的所有看板会话？",
+                  )
+                )
+                  sync({ action: "remove", email: m.email });
+              };
+              row.append(btn);
+            }
+            $("list").append(row);
+          }
+          $("invite").hidden = false;
+          $("submit").textContent = first ? "设置主管理员" : "添加管理员";
+          $("setup").hidden = !data.recovery || first;
+          $("connection").textContent = data.client
+            ? "已配置。请退出后验证 Google 登录。备用密钥仍可用于恢复。"
+            : "尚未配置客户端 ID。当前仍需使用管理密钥登录。";
+          $("client").value = data.client;
+          $("guide").open = !data.client;
+          $("email").value = "";
+          $("state").textContent = input
+            ? "设置已保存。"
+            : first
+              ? "先设置主管理员邮箱。"
+              : "共 " + data.members.length + " 位管理员";
+        } catch {
+          $("state").textContent =
+            "操作失败，请检查邮箱、客户端 ID 或网络后重试。";
+        } finally {
+          busy = false;
+        }
+      }
+      $("invite").onsubmit = (e) => {
+        e.preventDefault();
+        const email = $("email").value.trim().toLowerCase();
+        if (
+          confirm(
+            "确认授权 " +
+              email +
+              (first
+                ? " 为主管理员？主管理员不能在此处移除。"
+                : " 访问官网运营数据？"),
+          )
+        )
+          sync({ action: first ? "owner" : "add", email });
+      };
+      $("clientForm").onsubmit = (e) => {
+        e.preventDefault();
+        if (
+          confirm(
+            "确认保存官网的 Google Web 客户端 ID？更换 ID 会结束现有 Google 会话。",
+          )
+        )
+          sync({ action: "configure", client: $("client").value.trim() });
+      };
+      window.addEventListener("pagehide", () => (document.body.hidden = true));
+      window.addEventListener("pageshow", (e) => {
+        if (e.persisted) location.reload();
+      });
+      setTimeout(() => {
+        document.body.hidden = true;
+        location.replace("/admin/");
+      }, Number("SESSION_TTL"));
+      sync();
+    </script>
+  </body>
+</html>

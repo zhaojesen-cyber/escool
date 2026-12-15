@@ -1,4 +1,11 @@
 import {
+  clientId,
+  initIdentity,
+  issueGoogle,
+  manage,
+  memberInfo,
+} from "./identity.js";
+import {
   configured,
   visiblePrices,
   scheduledUpdate,
@@ -8,6 +15,8 @@ import { DurableObject } from "cloudflare:workers";
 import { init, count, report, parseEvent, dayAt } from "./metrics.js";
 import { admin } from "./admin.js";
 import login from "./login.html";
+import google from "./google.html";
+import members from "./members.html";
 import dashboard from "./dashboard.html";
 
 export class PurchaseClickCounter extends DurableObject {
@@ -19,6 +28,7 @@ export class PurchaseClickCounter extends DurableObject {
       clicks INTEGER NOT NULL, PRIMARY KEY (day, model, locale)
     )`);
     init(this.sql);
+    initIdentity(this.sql);
   }
   savePrices(data) {
     return this.ctx.storage.put("prices", data);
@@ -66,6 +76,17 @@ export class PurchaseClickCounter extends DurableObject {
   record(model, locale, kind = "sales", source = "none") {
     count(this.sql, model, locale, kind, source);
   }
+  clientId() {
+    return clientId(this.sql);
+  }
+  manage(hash, input) {
+    return this.ctx.storage.transactionSync(() =>
+      manage(this.sql, hash, input),
+    );
+  }
+  issueGoogle(input) {
+    return this.ctx.storage.transactionSync(() => issueGoogle(this.sql, input));
+  }
   issue(hash, expires) {
     this.sql.exec("DELETE FROM sessions WHERE expires<=?", Date.now());
     this.sql.exec("INSERT INTO sessions VALUES (?,?)", hash, expires);
@@ -73,17 +94,18 @@ export class PurchaseClickCounter extends DurableObject {
   session(hash, logout) {
     if (logout) {
       this.sql.exec("DELETE FROM sessions WHERE hash=?", hash);
+      this.sql.exec("DELETE FROM google_sessions WHERE hash=?", hash);
       return false;
     }
-    return (
-      this.sql
-        .exec(
-          "SELECT expires FROM sessions WHERE hash=? AND expires>?",
-          hash,
-          Date.now(),
-        )
-        .toArray()[0]?.expires || 0
-    );
+    const recovery = this.sql
+      .exec(
+        "SELECT expires FROM sessions WHERE hash=? AND expires>?",
+        hash,
+        Date.now(),
+      )
+      .toArray()[0];
+    if (recovery) return recovery.expires;
+    return memberInfo(this.sql, hash) || false;
   }
   stats(days, locale) {
     return report(this.sql, days, locale);
@@ -132,7 +154,12 @@ export default {
     }
     if (url.pathname === "/admin" || url.pathname.startsWith("/admin/")) {
       try {
-        return await admin(request, env, url, { login, dashboard });
+        return await admin(request, env, url, {
+          login,
+          dashboard,
+          google,
+          members,
+        });
       } catch {
         console.error("Admin request failed");
         return new Response("服务暂不可用，请稍后重试。", {

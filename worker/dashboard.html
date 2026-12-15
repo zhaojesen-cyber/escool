@@ -334,6 +334,9 @@
         }
       }
       @media (max-width: 560px) {
+        header .pill {display:none}
+        header .wrap {padding-top:8px;padding-bottom:8px}
+        header a {font-size:13px}
         .tools {
           gap: 6px;
         }
@@ -402,7 +405,7 @@
           <span class="mark">ESCOOL.ID · 印尼官网</span>
         </div>
         <div class="tools">
-          <span class="pill">● 管理员</span>
+          <span class="pill">● ROLE_LABEL</span><!--members-->
           <form action="/admin/logout" method="post">
             <button>退出登录</button>
           </form>

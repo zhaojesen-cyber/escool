@@ -1,6 +1,8 @@
+import { address, googleIdentity, validClient } from "./identity.js";
 import { configured } from "./updates.js";
 import { searchReport } from "./search.js";
 
+const challengeName = "__Host-escool_google";
 const sessionName = "__Host-escool_ops";
 const lifetime = 8 * 60 * 60;
 const attempts = new Map();
@@ -37,8 +39,25 @@ function permitted(ip) {
   if (attempts.size < 2048 || attempts.has(ip)) attempts.set(ip, bucket);
   return ++bucket.n <= 8;
 }
-export async function admin(request, env, url, { login, dashboard }) {
+export async function admin(
+  request,
+  env,
+  url,
+  { login, dashboard, google, members },
+) {
   const nonce = randomHex();
+  const cookie = (name) =>
+    (request.headers.get("Cookie") || "")
+      .split(/;\s*/)
+      .find((x) => x.startsWith(name + "="))
+      ?.slice(name.length + 1);
+  const sessionCookie = (name, value, age) =>
+    name +
+    "=" +
+    value +
+    "; Path=/; Max-Age=" +
+    age +
+    "; HttpOnly; Secure; SameSite=Strict";
   const respond = (body, status = 200, extra = {}) =>
     new Response(body, { status, headers: { ...headers(nonce), ...extra } });
   const html = (body, status) =>
@@ -50,13 +69,7 @@ export async function admin(request, env, url, { login, dashboard }) {
   const redirect = (value, age) =>
     respond(null, 303, {
       Location: "/admin/",
-      "Set-Cookie":
-        sessionName +
-        "=" +
-        value +
-        "; Path=/; Max-Age=" +
-        age +
-        "; HttpOnly; Secure; SameSite=Strict",
+      "Set-Cookie": sessionCookie(sessionName, value, age),
     });
   const path = url.pathname;
   if (url.origin !== env.ADMIN_ORIGIN || !validHex(env.ADMIN_KEY_SHA256))
@@ -69,7 +82,10 @@ export async function admin(request, env, url, { login, dashboard }) {
   if (
     post &&
     path !== "/admin/logout" &&
-    !(Number(request.headers.get("content-length") ?? Infinity) <= 1024)
+    !(
+      Number(request.headers.get("content-length") ?? Infinity) <=
+      (path === "/admin/google" ? 8192 : 1024)
+    )
   )
     return respond(null, 413);
   if (path === "/admin/login" && post) {
@@ -104,24 +120,119 @@ export async function admin(request, env, url, { login, dashboard }) {
     );
     return redirect(token, lifetime);
   }
-  const token = (request.headers.get("Cookie") || "")
-    .split(/;\s*/)
-    .find((k) => k.startsWith(sessionName + "="))
-    ?.slice(sessionName.length + 1);
+  if (post && path === "/admin/google") {
+    if (!permitted(request.headers.get("cf-connecting-ip") || "local"))
+      return json({ error: "limited" }, 429);
+    if (request.headers.get("Content-Type") !== "application/json")
+      return respond(null, 415);
+    const challenge = cookie(challengeName);
+    const input = await request.json().catch(() => null);
+    if (
+      !validHex(challenge) ||
+      !validHex(input?.nonce) ||
+      input.nonce !== (await digest(challenge))
+    )
+      return json({ error: "expired" }, 403);
+    const client = await db.clientId();
+    if (!validClient(client)) return respond(null, 403);
+    let identity;
+    try {
+      identity = await googleIdentity(input.credential, client, input.nonce);
+    } catch {
+      return json({ error: "invalid" }, 401);
+    }
+    const token = randomHex();
+    const ok = await db.issueGoogle({
+      ...identity,
+      client,
+      nonce: input.nonce,
+      hash: await digest(env.ADMIN_KEY_SHA256 + token),
+      expires: Date.now() + lifetime * 1000,
+    });
+    if (!ok) return json({ error: "denied" }, 403);
+    const result = respond(null, 204, {
+      "Set-Cookie": sessionCookie(sessionName, token, lifetime),
+    });
+    result.headers.append("Set-Cookie", sessionCookie(challengeName, "", 0));
+    return result;
+  }
+  const token = cookie(sessionName);
   const logout = path === "/admin/logout" && post;
-  const expires =
-    validHex(token) &&
-    (await db.session(await digest(env.ADMIN_KEY_SHA256 + token), logout));
+  const hash = validHex(token)
+    ? await digest(env.ADMIN_KEY_SHA256 + token)
+    : null;
+  const session = hash && (await db.session(hash, logout));
   if (logout) return redirect("", 0);
-  if (!post && (path === "/admin/" || path === "/admin"))
-    return html(
-      expires
-        ? dashboard
-            .replace("NONCE_VALUE", nonce)
-            .replace("SESSION_TTL", String(Math.max(0, expires - Date.now())))
-        : login,
-    );
-  if (!expires) return json({ error: "unauthorized" }, 401);
+  const expires = typeof session === "number" ? session : session?.expires;
+  const manager = typeof session === "number" || session?.role === "owner";
+  if (
+    !post &&
+    (path === "/admin/" || path === "/admin" || path === "/admin/recovery")
+  ) {
+    if (expires)
+      return html(
+        dashboard
+          .replace("NONCE_VALUE", nonce)
+          .replace("SESSION_TTL", String(Math.max(0, expires - Date.now())))
+          .replace(
+            "<!--members-->",
+            manager
+              ? '<a href="/admin/members" style="color:#185997">管理员设置</a>'
+              : "",
+          )
+          .replace("ROLE_LABEL", manager ? "主管理员" : "管理员"),
+      );
+    if (path === "/admin/recovery" || !google) return html(login);
+    const client = await db.clientId();
+    if (!validClient(client)) return html(login);
+    const challenge = randomHex();
+    const text = google
+      .replaceAll("NONCE_VALUE", nonce)
+      .replace("CLIENT_VALUE", client)
+      .replace("CHALLENGE_VALUE", await digest(challenge));
+    return respond(text, 200, {
+      "Content-Type": "text/html; charset=utf-8",
+      "Set-Cookie": sessionCookie(challengeName, challenge, 600),
+      "Cross-Origin-Opener-Policy": "same-origin-allow-popups",
+      "Referrer-Policy": "strict-origin-when-cross-origin",
+      "Content-Security-Policy": `default-src 'none'; script-src 'nonce-${nonce}' https://accounts.google.com/gsi/client; frame-src https://accounts.google.com/gsi/; connect-src 'self' https://accounts.google.com/gsi/; style-src 'unsafe-inline' https://accounts.google.com/gsi/style; img-src data: https://accounts.google.com; base-uri 'none'; form-action 'self'; frame-ancestors 'none'`,
+    });
+  }
+  if (!expires) {
+    if (!post && path === "/admin/members")
+      return respond(null, 303, { Location: "/admin/" });
+    return json({ error: "unauthorized" }, 401);
+  }
+  if (path === "/admin/members" || path === "/admin/accounts") {
+    if (!manager) return respond(null, 403);
+    if (path === "/admin/members")
+      return post
+        ? respond(null, 405)
+        : html(
+            members
+              .replace("NONCE_VALUE", nonce)
+              .replace(
+                "SESSION_TTL",
+                String(Math.max(0, expires - Date.now())),
+              ),
+          );
+    let input = null;
+    if (post) {
+      if (request.headers.get("Content-Type") !== "application/json")
+        return respond(null, 415);
+      input = await request.json().catch(() => null);
+      if (!["add", "remove", "configure", "owner"].includes(input?.action))
+        return respond(null, 400);
+      if (input.action === "configure") {
+        if (!validClient(input.client)) return respond(null, 400);
+      } else {
+        input.email = address(input.email);
+        if (!input.email) return respond(null, 400);
+      }
+    }
+    const result = await db.manage(hash, input);
+    return result ? json(result) : respond(null, 403);
+  }
   const days = Number(url.searchParams.get("days") || 28),
     locale = url.searchParams.get("lang") || "all";
   if (
