@@ -83,18 +83,18 @@ const NAV = [
 ];
 const CATEGORIES = [
   ["all", ["全部产品", "All products", "Semua produk"]],
-  ["compact", ["家用 / 台式", "Home & countertop", "Rumah & meja"]],
-  ["commercial", ["商用一体式", "Self-contained", "Komersial terpadu"]],
+  ["compact", ["家用 / 台式", "Home & countertop", "Rumah Tangga / Tipe Meja"]],
+  ["commercial", ["商用一体式", "Self-contained", "Tipe menyatu untuk komersial"]],
   [
     "industrial",
-    ["分体式 / 大产量", "Modular & high output", "Modular & kapasitas besar"],
+    ["分体式 / 大产量", "Modular & high output", "Tipe Terpisah / Kapasitas Produksi Besar"],
   ],
   ["specialty", ["FT 系列", "FT series", "Seri FT"]],
 ];
 const SCENARIOS = [
   {
     id: "cafe",
-    name: ["咖啡与茶饮", "Cafés & tea shops", "Kafe & kedai teh"],
+    name: ["咖啡与茶饮", "Cafés & tea shops", "Kedai Kafe dan Teh"],
     title: [
       "每天卖 200 杯饮品，需要多少冰？",
       "How much ice do you need for 200 drinks a day?",
@@ -103,7 +103,7 @@ const SCENARIOS = [
     desc: [
       "假设每杯加冰 150 克，每天 200 杯就需要 30 公斤冰。选机时还要考虑最忙一小时的用量和融冰损耗。",
       "At 150 g of ice per drink, 200 drinks use 30 kg of ice per day. Allow for melting and check how much ice you need during your busiest hour.",
-      "Jika setiap gelas memakai 150 g es, 200 gelas membutuhkan 30 kg es per hari. Perhitungkan juga jam tersibuk dan es yang mencair.",
+      "Tentukan kapasitas produksi harian dan penyimpanan es berdasarkan jumlah gelas, kebutuhan es per gelas, serta jam sibuk operasional. Jika pasokan air di area bar terbatas, pertimbangkan ES-48A dan ES-48B yang mendukung penggunaan air galon maupun air keran. Jika setiap gelas memakai 150 g es, 200 gelas membutuhkan 30 kg es per hari. Perhitungkan juga jam tersibuk dan es yang mencair.",
     ],
     products: ["es48a", "es48b", "es100f"],
     points: [
@@ -120,39 +120,39 @@ const SCENARIOS = [
       [
         "核对摆放空间、进排水和电源。",
         "Check counter space, water supply, drainage and power.",
-        "Periksa ruang, saluran air, dan daya listrik.",
+        "Ukuran meja serta posisi saluran masuk dan pembuangan air. Periksa juga daya listrik.",
       ],
     ],
   },
   {
     id: "hotel",
-    name: ["酒店与餐饮", "Hotels & restaurants", "Hotel & restoran"],
+    name: ["酒店与餐饮", "Hotels & restaurants", "Hotel dan Restoran"],
     title: [
       "厨房、酒吧、宴会用冰，一起安排好。",
       "Plan ice for the kitchen, bar and banquets.",
-      "Atur kebutuhan es dapur, bar, dan jamuan.",
+      "Atur kebutuhan es untuk dapur, bar, dan acara sekaligus.",
     ],
     desc: [
       "分别统计餐厅、酒吧和宴会的用冰需求。集中供冰时，要同时考虑储冰、搬运距离和高峰补冰；200F、250F 与 LS 系列提供分体式配置。",
       "Measure restaurant, bar and banquet demand separately. Central ice supply requires storage, transport and peak replenishment planning. The 200F, 250F and LS series offer modular configurations.",
-      "Hitung kebutuhan restoran, bar, dan jamuan secara terpisah. Suplai es terpusat membutuhkan rencana penyimpanan, pengangkutan, dan pengisian pada jam sibuk. Seri 200F, 250F, dan LS menawarkan konfigurasi modular.",
+      "Hitung kebutuhan es untuk restoran, bar, dan ruang acara secara terpisah. Untuk pasokan es terpusat, perhatikan kapasitas penyimpanan, jarak pengangkutan, dan kebutuhan pengisian ulang saat jam sibuk. Seri 200F, 250F, dan LS tersedia dengan konfigurasi mesin terpisah (split type).",
     ],
     products: ["es200f", "es250f", "es300f"],
     points: [
       [
         "各用冰点和营业时段",
         "Service points and operating hours",
-        "Titik layanan dan jam operasional",
+        "Lokasi penggunaan es dan jam operasional.",
       ],
       [
         "主机与储冰桶的摆放空间",
         "Space for the head and ice bin",
-        "Ruang unit utama dan bak es",
+        "Ruang untuk penempatan mesin dan tempat penyimpanan es.",
       ],
       [
         "取冰、搬运与清洁安排",
         "Dispensing, transport and cleaning",
-        "Pengambilan, pengangkutan, dan pembersihan",
+        "Pengaturan pengambilan, pengangkutan, dan pembersihan es.",
       ],
     ],
   },
@@ -161,7 +161,7 @@ const SCENARIOS = [
     name: [
       "连锁与批量采购",
       "Chains & bulk purchasing",
-      "Jaringan & pembelian grosir",
+      "Jaringan Ritel dan Pembelian Grosir",
     ],
     title: [
       "多家门店一起采购，选型和交付一起商量。",
@@ -188,17 +188,17 @@ const SCENARIOS = [
       [
         "采购、安装与售后联系人",
         "Purchasing, installation and service contacts",
-        "Kontak pembelian, pemasangan, dan layanan",
+        "Kontak pembelian, pemasangan dan layanan purnajual",
       ],
     ],
   },
   {
     id: "home",
-    name: ["家庭与办公室", "Home & office", "Rumah & kantor"],
+    name: ["家庭与办公室", "Home & office", "Rumah Tangga dan Kantor"],
     title: [
       "家里、办公室想用冰，台式机就很方便。",
       "Easy ice at home or in the office.",
-      "Es lebih praktis di rumah atau kantor.",
+      "Ingin menggunakan es di rumah atau di kantor? Mesin pembuat es tipe meja ini sangat praktis.",
     ],
     desc: [
       "ES-12B 手动加水，适合轻量日常用冰；ES-20F 提供自吸水泵与手动加水两种进水方式。购买前核对台面尺寸和储冰容量。",
@@ -296,7 +296,7 @@ const sectionHead = (_eye, h, p = "", right = "") =>
 const categoryName = (p) => t(CATEGORIES.find((c) => c[0] === p.category)[1]);
 function inlet(p) {
   return {
-    manual: T("手动加水", "Manual filling", "Pengisian manual"),
+    manual: T("手动加水", "Manual filling", "Pengisian air secara manual"),
     pump: T(
       "自吸水泵 / 手动加水",
       "Self-priming pump / manual filling",
@@ -312,7 +312,7 @@ function inlet(p) {
 }
 function productTitle(p) {
   return p.category === "compact"
-    ? T("台式制冰机", "Countertop ice maker", "Mesin es meja")
+    ? T("台式制冰机", "Countertop ice maker", "Mesin Pembuat Es Tipe Meja")
     : p.category === "commercial"
       ? T(
           "商用一体式制冰机",
@@ -327,11 +327,23 @@ function productTitle(p) {
             "Mesin es kapasitas besar",
           );
 }
+function productDescId(p) {
+  const capacity = `Kapasitas produksi ${p.production.replace("-", "–")} kg es per 24 jam dan kapasitas penampung ${p.storage} kg.`;
+  const water = {
+    manual: "Air diisi secara manual, cocok untuk kebutuhan sehari-hari.",
+    pump: "Air dapat diisi secara manual atau dengan pompa self-priming untuk kebutuhan sehari-hari.",
+    dual: "Dapat menggunakan air galon atau air keran, cocok untuk kebutuhan es harian di tempat usaha.",
+    tap: p.category === "commercial"
+      ? "Terhubung langsung ke saluran air keran, cocok untuk kebutuhan es harian di tempat usaha."
+      : "Terhubung langsung ke saluran air keran, cocok untuk kebutuhan es dalam jumlah besar dan pengadaan proyek.",
+  };
+  return `${capacity} ${water[p.inlet]}`;
+}
 function productDesc(p) {
   return T(
     `日产冰 ${p.production} kg，储冰 ${p.storage} kg。${inlet(p)}${p.category === "compact" ? "，便于日常取冰。" : p.category === "commercial" ? "，面向门店日常供冰。" : "，用于集中供冰与项目采购。"}`,
     `${p.production} kg daily output and ${p.storage} kg storage. ${inlet(p)}.`,
-    `${p.production} kg produksi harian dan ${p.storage} kg penyimpanan. ${inlet(p)}.`,
+    productDescId(p),
   );
 }
 function dimensions(value) {
@@ -348,22 +360,22 @@ const productionNote = () =>
   T(
     "实际产冰量受环境温度、进水温度、水质及安装条件影响。选型时请结合现场用冰需求。",
     "Actual production depends on ambient and inlet-water temperature, water quality and installation conditions. Size the machine for your site and demand.",
-    "Produksi nyata bergantung pada suhu udara dan air masuk, mutu air, serta pemasangan. Pilih mesin sesuai lokasi dan kebutuhan es.",
+    "Kapasitas produksi es aktual dipengaruhi oleh suhu lingkungan, suhu air masuk, kualitas air, dan kondisi pemasangan. Pilihlah kapasitas yang sesuai dengan kebutuhan penggunaan es di lokasi Anda.",
   );
 function specs(p) {
   return [
     [T("型号", "Model", "Model"), p.code],
     [
-      T("制冰量", "Daily production", "Produksi harian"),
+      T("制冰量", "Daily production", "Kapasitas Produksi Es"),
       p.production + " kg / 24h",
     ],
-    [T("储冰量", "Ice storage", "Penyimpanan es"), p.storage + " kg"],
+    [T("储冰量", "Ice storage", "Kapasitas Penampung Es"), p.storage + " kg"],
     ...(p.power
       ? [[T("整机功率", "Machine power", "Daya mesin"), p.power + " W"]]
       : []),
-    [T("进水方式", "Water inlet", "Air masuk"), inlet(p)],
+    [T("进水方式", "Water inlet", "Cara Pengisian Air"), inlet(p)],
     ...(p.grid
-      ? [[T("冰格数", "Ice grid", "Kisi es"), p.grid.replace(/\*/g, " × ")]]
+      ? [[T("冰格数", "Ice grid", "Jumlah Cetakan Es"), p.grid.replace(/\*/g, " × ")]]
       : []),
     ...(p.batch
       ? [
@@ -403,7 +415,7 @@ function art(p, hero = false) {
   return `<div class="product-art"><img src="${esc(p.image)}" alt="SOOCOOL ${esc(p.code)} ${esc(productTitle(p))}${p.sharedPhoto ? " " + T("同系列外观", "series appearance", "tampilan seri") : ""}" ${hero ? 'fetchpriority="high"' : 'loading="lazy"'} width="700" height="900"></div>`;
 }
 function card(p) {
-  return `<article class="product-card"><a class="product-visual" href="${path("product", p.id)}" aria-label="${esc(p.code)}">${art(p)}${p.sharedPhoto ? `<span class="art-label">${T("同系列外观", "Series appearance", "Tampilan seri")}</span>` : ""}</a><div class="product-info"><div class="kicker">${categoryName(p)}</div><h3><a href="${path("product", p.id)}">${p.code}</a></h3><p>${productDesc(p)}</p><div class="product-meta"><div><small>${T("制冰量", "Daily production", "Produksi harian")}</small><strong>${p.production} kg / 24h</strong></div><div><small>${T("储冰容量", "Ice storage", "Penyimpanan es")}</small><strong>${p.storage} kg</strong></div></div><div class="product-bottom">${link("product", T("查看详情", "View details", "Lihat detail"), "text", p.id)}<button class="check-button ${state.compare.includes(p.id) ? "selected" : ""}" data-action="compare" data-value="${p.id}" aria-pressed="${state.compare.includes(p.id)}">${I(state.compare.includes(p.id) ? "tickbox" : "square")}${T("对比", "Compare", "Bandingkan")}</button></div></div></article>`;
+  return `<article class="product-card"><a class="product-visual" href="${path("product", p.id)}" aria-label="${esc(p.code)}">${art(p)}${p.sharedPhoto ? `<span class="art-label">${T("同系列外观", "Series appearance", "Tampilan seri")}</span>` : ""}</a><div class="product-info"><div class="kicker">${categoryName(p)}</div><h3><a href="${path("product", p.id)}">${p.code}</a></h3><p>${productDesc(p)}</p><div class="product-meta"><div><small>${T("制冰量", "Daily production", "Kapasitas Produksi Es")}</small><strong>${p.production} kg / 24h</strong></div><div><small>${T("储冰容量", "Ice storage", "Kapasitas Penampung Es")}</small><strong>${p.storage} kg</strong></div></div><div class="product-bottom">${link("product", T("查看详情", "View details", "Lihat detail"), "text", p.id)}<button class="check-button ${state.compare.includes(p.id) ? "selected" : ""}" data-action="compare" data-value="${p.id}" aria-pressed="${state.compare.includes(p.id)}">${I(state.compare.includes(p.id) ? "tickbox" : "square")}${T("对比", "Compare", "Bandingkan")}</button></div></div></article>`;
 }
 function header() {
   const nav = NAV.map(
@@ -415,13 +427,13 @@ function header() {
   return { topbar, header };
 }
 function footer() {
-  return `<footer class="footer"><div class="wrap"><div class="footer-top"><div>${logo()}<p class="footer-desc">${T("从家庭日常用冰到门店集中供冰，提供制冰设备、采购咨询与使用支持。", "Ice makers, purchasing advice and product support for homes, businesses and central ice supply.", "Mesin es, konsultasi pembelian, dan dukungan penggunaan untuk rumah, usaha, serta suplai es terpusat.")}</p><p class="note mt16">PT ESCOOL ELECTRONIC INDONESIA</p></div><div><h4>${T("产品与方案", "Products & solutions", "Produk & solusi")}</h4><div class="footer-links">${link("products", T("全部产品", "All products", "Semua produk"))}${link("solutions", T("产品选型", "Product selection", "Pemilihan produk"))}${link("partners", T("批量采购与 OEM", "Bulk purchasing & OEM", "Grosir & OEM"))}</div></div><div><h4>${T("服务与资料", "Support & resources", "Dukungan & informasi")}</h4><div class="footer-links">${link("about", T("关于 SOOCOOL", "About SOOCOOL", "Tentang SOOCOOL"))}${link("support", T("安装与售后", "Installation & service", "Pemasangan & purnajual"))}${link("resources", T("目录与使用指南", "Catalogue & guides", "Katalog & panduan"))}</div></div><div><h4>${T("联系我们", "Contact us", "Hubungi kami")}</h4><div class="footer-links">${hotlineButton("sales")}${hotlineButton("service")}<a href="mailto:${CONTACT.email}">${CONTACT.email}</a>${link("contact", T("联系与来访", "Contacts & visits", "Kontak & kunjungan"))}${STORE_LINKS.map((item) => externalLink(item, "footer-store")).join("")}</div></div><div class="footer-social"><h4>${T("关注我们", "Follow us", "Ikuti kami")}</h4><div class="social-links">${SOCIAL_LINKS.map((item) => externalLink(item, "social-link")).join("")}</div></div></div><div class="footer-bottom"><span>© ${new Date().getFullYear()} SOOCOOL · ${T("保留所有权利", "All rights reserved", "Hak cipta dilindungi")}</span><div><button data-action="legal" data-value="privacy">${T("隐私说明", "Privacy notice", "Privasi")}</button><button data-action="legal" data-value="terms">${T("使用条款", "Terms of use", "Ketentuan")}</button></div></div></div></footer>`;
+  return `<footer class="footer"><div class="wrap"><div class="footer-top"><div>${logo()}<p class="footer-desc">${T("从家庭日常用冰到门店集中供冰，提供制冰设备、采购咨询与使用支持。", "Ice makers, purchasing advice and product support for homes, businesses and central ice supply.", "Kami menyediakan mesin pembuat es, konsultasi pembelian, dan dukungan penggunaan untuk kebutuhan rumah tangga, usaha, maupun penyediaan es dalam jumlah besar.")}</p><p class="note mt16">PT ESCOOL ELECTRONIC INDONESIA</p></div><div><h4>${T("产品与方案", "Products & solutions", "Produk & solusi")}</h4><div class="footer-links">${link("products", T("全部产品", "All products", "Semua produk"))}${link("solutions", T("产品选型", "Product selection", "Pemilihan produk"))}${link("partners", T("批量采购与 OEM", "Bulk purchasing & OEM", "Pembelian Grosir dan OEM"))}</div></div><div><h4>${T("服务与资料", "Support & resources", "Dukungan & informasi")}</h4><div class="footer-links">${link("about", T("关于 SOOCOOL", "About SOOCOOL", "Tentang SOOCOOL"))}${link("support", T("安装与售后", "Installation & service", "Pemasangan dan Purnajual"))}${link("resources", T("目录与使用指南", "Catalogue & guides", "Katalog dan Panduan"))}</div></div><div><h4>${T("联系我们", "Contact us", "Hubungi kami")}</h4><div class="footer-links">${hotlineButton("sales")}${hotlineButton("service")}<a href="mailto:${CONTACT.email}">${CONTACT.email}</a>${link("contact", T("联系与来访", "Contacts & visits", "Kontak & kunjungan"))}${STORE_LINKS.map((item) => externalLink(item, "footer-store")).join("")}</div></div><div class="footer-social"><h4>${T("关注我们", "Follow us", "Ikuti kami")}</h4><div class="social-links">${SOCIAL_LINKS.map((item) => externalLink(item, "social-link")).join("")}</div></div></div><div class="footer-bottom"><span>© ${new Date().getFullYear()} SOOCOOL · ${T("保留所有权利", "All rights reserved", "Hak cipta dilindungi")}</span><div><button data-action="legal" data-value="privacy">${T("隐私说明", "Privacy notice", "Kebijakan Privasi")}</button><button data-action="legal" data-value="terms">${T("使用条款", "Terms of use", "Syarat dan Ketentuan")}</button></div></div></div></footer>`;
 }
 function utilities() {
   return `<button class="floating-contact" data-action="${route.page === "support" ? "service-wa" : "wa"}" aria-label="${T("WhatsApp 咨询", "WhatsApp enquiry", "Konsultasi WhatsApp")}">${I("whatsapp")}</button>${state.compare.length ? `<div class="compare-dock"><span class="dock-title">${T("产品对比", "Compare", "Bandingkan")} · ${state.compare.length}/3</span><div class="dock-products">${state.compare.map((id) => `<span class="dock-chip">${find(id).code}<button data-action="compare" data-value="${id}" aria-label="${T("移除", "Remove", "Hapus")} ${find(id).code}">×</button></span>`).join("")}</div>${btn(T("开始对比", "Compare now", "Bandingkan"), "open-compare", "", "lime small", "compare", state.compare.length < 2 ? "disabled" : "")}</div>` : ""}`;
 }
-function cta() {
-  return `<section class="cta-band"><div><h2>${T("不知道选哪款？我们帮您看看。", "Not sure which model to choose? Ask us.", "Belum tahu harus pilih model apa? Tanyakan kepada kami.")}</h2><p>${T("告诉我们使用场景、每天用冰量和所在城市。", "Share your application, daily ice demand and city.", "Sampaikan penggunaan, kebutuhan es harian, dan kota Anda.")}</p></div>${btn(T("联系产品团队", "Contact our team", "Hubungi tim kami"), "inquiry")}</section>`;
+function cta(forProducts = false) {
+  return `<section class="cta-band"><div><h2>${T("不知道选哪款？我们帮您看看。", "Not sure which model to choose? Ask us.", "Belum tahu harus pilih model apa? Tanyakan kepada kami.")}</h2><p>${T("告诉我们使用场景、每天用冰量和所在城市。", "Share your application, daily ice demand and city.", forProducts ? "Beri tahu kami lokasi penempatan mesin, kebutuhan es harian, dan kota Anda." : "Beri tahu kami kebutuhan penggunaan, perkiraan jumlah es yang dibutuhkan setiap hari, dan kota tempat Anda berada.")}</p></div>${btn(T("联系产品团队", "Contact our team", "Hubungi Tim Produk"), "inquiry")}</section>`;
 }
 function heroCarousel() {
   return `<div class="hero-scene hero-carousel" role="region" aria-roledescription="${T("轮播", "carousel", "karusel")}" aria-label="${T("家用、商用与分体机", "Home, commercial and modular ice makers", "Mesin es rumah, komersial, dan modular")}"><div class="scene-ellipse"></div><div class="scene-top">${I("snow")} SOOCOOL</div><div class="hero-slides" aria-live="off">${HERO_MODELS.map(
@@ -559,16 +571,16 @@ const BUYER_RATINGS = [
       "Soocool Official Store",
     ],
     rating: "4.9",
-    detail: ["Shopee 店铺评分", "Shopee store rating", "Penilaian toko Shopee"],
+    detail: ["Shopee 店铺评分", "Shopee store rating", "Rating Toko Shopee"],
     url: "https://shopee.co.id/soocool.mall",
   },
   {
-    label: ["12B 台式制冰机", "12B countertop ice maker", "Mesin es meja 12B"],
+    label: ["12B 台式制冰机", "12B countertop ice maker", "Mesin Pembuat Es Tipe Meja 12B"],
     rating: "4.9",
     detail: [
       "Shopee 商品评分",
       "Shopee product rating",
-      "Penilaian produk Shopee",
+      "Rating Produk Shopee",
     ],
     url: "https://shopee.co.id/SOOCOOL-12B-Mesin-Pembuat-Es-Batu-Ice-Maker-Mini-1-1-Liter-Mesin-Es-Batu-Portable-Praktis-Dapur-Kantor-i.1548175675.42568318608",
   },
@@ -576,22 +588,22 @@ const BUYER_RATINGS = [
     label: [
       "200–250 kg 商用制冰机",
       "200–250 kg commercial ice maker",
-      "Mesin es komersial 200–250 kg",
+      "Mesin Pembuat Es Komersial 200–250 kg",
     ],
     rating: "4.8",
     detail: [
       "Shopee 商品评分",
       "Shopee product rating",
-      "Penilaian produk Shopee",
+      "Rating Produk Shopee",
     ],
     url: "https://shopee.co.id/Mesin-Es-Batu-Komersil-SOOCOOL-Ice-Makers-200-250-Kg-Mesin-Pembuat-Es-Batu-Kapasitas-Besar-i.1548175675.24297581354",
   },
 ];
 function buyerFeedback() {
-  return `<section class="section buyer-feedback" id="testimonials">${sectionHead("BUYER FEEDBACK", T("买过的人，怎么评价？", "What do buyers think?", "Bagaimana penilaian pembeli?"), T("看看 Shopee 买家评分，也可以到商品页阅读使用反馈。", "Check Shopee buyer ratings and read feedback on the product pages.", "Lihat penilaian pembeli Shopee dan baca ulasan di halaman produk."))}<div class="cards three">${BUYER_RATINGS.map((r) => `<article class="rating-card"><div class="rating-source">${socialIcon("shopee")} ${t(r.detail)}</div><h3>${t(r.label)}</h3><div class="rating-score" aria-label="${r.rating} ${T("分，满分5分", "out of 5", "dari 5")}"><strong>${r.rating}</strong><span>/ 5</span><span class="rating-stars" style="--rating-fill:${Number(r.rating) * 20}%" aria-hidden="true">★★★★★</span></div><a class="btn text" href="${r.url}" target="_blank" rel="noopener noreferrer">${T("到 Shopee 查看评价", "View feedback on Shopee", "Lihat ulasan di Shopee")}${I("arrow")}</a></article>`).join("")}</div></section>`;
+  return `<section class="section buyer-feedback" id="testimonials">${sectionHead("BUYER FEEDBACK", T("买过的人，怎么评价？", "What do buyers think?", "Bagaimana penilaian pembeli?"), T("看看 Shopee 买家评分，也可以到商品页阅读使用反馈。", "Check Shopee buyer ratings and read feedback on the product pages.", "Lihat rating toko dan produk kami di Shopee, serta baca ulasan pembeli pada halaman produk."))}<div class="cards three">${BUYER_RATINGS.map((r) => `<article class="rating-card"><div class="rating-source">${socialIcon("shopee")} ${t(r.detail)}</div><h3>${t(r.label)}</h3><div class="rating-score" aria-label="${r.rating} ${T("分，满分5分", "out of 5", "dari 5")}"><strong>${r.rating}</strong><span>/ 5</span><span class="rating-stars" style="--rating-fill:${Number(r.rating) * 20}%" aria-hidden="true">★★★★★</span></div><a class="btn text" href="${r.url}" target="_blank" rel="noopener noreferrer">${T("到 Shopee 查看评价", "View feedback on Shopee", "Lihat ulasan di Shopee")}${I("arrow")}</a></article>`).join("")}</div></section>`;
 }
 function iceSceneMarkup(extraClass = "") {
-  return `<div class="ice-scene ${extraClass}"><div class="ice-scene-art" role="img" aria-label="${T("三个冷蓝色立体粒子冰块", "Three blue three-dimensional particle ice cubes", "Tiga es batu partikel biru tiga dimensi")}"><canvas class="ice-scene-canvas" aria-hidden="true"></canvas><svg class="ice-scene-fallback" viewBox="0 0 460 400" aria-hidden="true"><defs><pattern id="ice-dot-pattern" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.1" fill="#3489eb"/></pattern></defs><g fill="url(#ice-dot-pattern)" stroke="#63b5f4" stroke-width="1.5"><path d="m80 68 51-28 50 29v58l-50 28-51-28Zm0 0 51 29 50-28m-50 28v58"/><path d="m181 189 76-42 74 43v86l-74 43-76-43Zm0 0 76 43 74-42m-74 42v86"/><path d="m330 65 43-24 43 25v50l-43 25-43-25Zm0 0 43 25 43-24m-43 24v51"/></g></svg></div><div class="ice-scene-wordmark"><span>SOOCOOL</span><strong>${T("制冰设备", "Ice makers", "Mesin es")}</strong></div><button class="ice-motion-toggle" data-play="${T("播放冰块动画", "Play ice animation", "Putar animasi es")}" data-pause="${T("暂停冰块动画", "Pause ice animation", "Jeda animasi es")}" aria-label="${T("暂停冰块动画", "Pause ice animation", "Jeda animasi es")}" aria-pressed="false">Ⅱ</button></div>`;
+  return `<div class="ice-scene ${extraClass}"><div class="ice-scene-art" role="img" aria-label="${T("三个冷蓝色立体粒子冰块", "Three blue three-dimensional particle ice cubes", "Tiga es batu partikel biru tiga dimensi")}"><canvas class="ice-scene-canvas" aria-hidden="true"></canvas><svg class="ice-scene-fallback" viewBox="0 0 460 400" aria-hidden="true"><defs><pattern id="ice-dot-pattern" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.1" fill="#3489eb"/></pattern></defs><g fill="url(#ice-dot-pattern)" stroke="#63b5f4" stroke-width="1.5"><path d="m80 68 51-28 50 29v58l-50 28-51-28Zm0 0 51 29 50-28m-50 28v58"/><path d="m181 189 76-42 74 43v86l-74 43-76-43Zm0 0 76 43 74-42m-74 42v86"/><path d="m330 65 43-24 43 25v50l-43 25-43-25Zm0 0 43 25 43-24m-43 24v51"/></g></svg></div><div class="ice-scene-wordmark"><span>SOOCOOL</span><strong>${T("制冰设备", "Ice makers", "Mesin Pembuat Es")}</strong></div><button class="ice-motion-toggle" data-play="${T("播放冰块动画", "Play ice animation", "Putar animasi es")}" data-pause="${T("暂停冰块动画", "Pause ice animation", "Jeda animasi es")}" aria-label="${T("暂停冰块动画", "Pause ice animation", "Jeda animasi es")}" aria-pressed="false">Ⅱ</button></div>`;
 }
 let stopIceScene = () => {};
 function homePage() {
@@ -732,7 +744,7 @@ function resourcesPage() {
 function form(service = false, prefill = "") {
   const current = state.forms[service ? "service" : "product"];
   const value = (key) => esc(current[key] || "");
-  return `<form data-inquiry="${service ? "service" : "product"}" novalidate><div class="form-grid"><label class="field">${T("姓名", "Name", "Nama")} *<input name="name" value="${value("name")}" autocomplete="name" required maxlength="120"></label><label class="field">${T("城市", "City", "Kota")} *<input name="city" value="${value("city")}" required maxlength="120" placeholder="Jakarta / Surabaya / …"></label><label class="field">${T("联系方式", "Your contact", "Kontak Anda")} *<input name="contact" value="${value("contact")}" required maxlength="150" placeholder="${T("邮箱或含国家码的电话号码", "Email or phone with country code", "Email atau nomor dengan kode negara")}"></label><label class="field">${service ? T("型号 / 序列号", "Model / serial number", "Model / nomor seri") : T("公司 / 门店（选填）", "Company / store (optional)", "Perusahaan / toko (opsional)")}<input name="company" value="${value("company")}" maxlength="180"></label><label class="field full">${service ? T("故障现象与发生时间", "Symptoms and timing", "Gejala dan waktu") : T("采购或合作需求", "Purchasing or partnership needs", "Kebutuhan pembelian atau kemitraan")} *<textarea name="need" required maxlength="5000" rows="5">${value("need")}</textarea></label></div><label class="checkbox-line"><input type="checkbox" name="consent" ${current.consent ? "checked" : ""} required><span>${T("我同意将以上内容用于回复本次咨询。", "I agree to use these details to respond to this enquiry.", "Saya setuju informasi ini digunakan untuk menanggapi permintaan ini.")} <button type="button" data-action="legal" data-value="privacy" style="text-decoration:underline">${T("隐私说明", "Privacy notice", "Privasi")}</button></span></label><div class="form-error" role="alert" id="inquiry-error"></div><button class="btn primary full" type="submit">${T("继续发送咨询", "Continue to send", "Lanjutkan pengiriman")}${I("arrow")}</button><p class="form-hint">${T("下一步选择 WhatsApp 或邮件，确认消息后发送。", "Choose WhatsApp or email next, then confirm and send the message.", "Pilih WhatsApp atau email berikutnya, lalu konfirmasikan dan kirim pesan.")}</p></form>`;
+  return `<form data-inquiry="${service ? "service" : "product"}" novalidate><div class="form-grid"><label class="field">${T("姓名", "Name", "Nama")} *<input name="name" value="${value("name")}" autocomplete="name" required maxlength="120"></label><label class="field">${T("城市", "City", "Kota")} *<input name="city" value="${value("city")}" required maxlength="120" placeholder="Jakarta / Surabaya / …"></label><label class="field">${T("联系方式", "Your contact", "Kontak Anda")} *<input name="contact" value="${value("contact")}" required maxlength="150" placeholder="${T("邮箱或含国家码的电话号码", "Email or phone with country code", "Email atau nomor dengan kode negara")}"></label><label class="field">${service ? T("型号 / 序列号", "Model / serial number", "Model / nomor seri") : T("公司 / 门店（选填）", "Company / store (optional)", "Perusahaan / toko (opsional)")}<input name="company" value="${value("company")}" maxlength="180"></label><label class="field full">${service ? T("故障现象与发生时间", "Symptoms and timing", "Gejala dan waktu") : T("采购或合作需求", "Purchasing or partnership needs", "Kebutuhan pembelian atau kemitraan")} *<textarea name="need" required maxlength="5000" rows="5">${value("need")}</textarea></label></div><label class="checkbox-line"><input type="checkbox" name="consent" ${current.consent ? "checked" : ""} required><span>${T("我同意将以上内容用于回复本次咨询。", "I agree to use these details to respond to this enquiry.", "Saya setuju informasi ini digunakan untuk menanggapi permintaan ini.")} <button type="button" data-action="legal" data-value="privacy" style="text-decoration:underline">${T("隐私说明", "Privacy notice", "Kebijakan Privasi")}</button></span></label><div class="form-error" role="alert" id="inquiry-error"></div><button class="btn primary full" type="submit">${T("继续发送咨询", "Continue to send", "Lanjutkan pengiriman")}${I("arrow")}</button><p class="form-hint">${T("下一步选择 WhatsApp 或邮件，确认消息后发送。", "Choose WhatsApp or email next, then confirm and send the message.", "Pilih WhatsApp atau email berikutnya, lalu konfirmasikan dan kirim pesan.")}</p></form>`;
 }
 function contactPage() {
   return pageTemplates.contactPage(pageContext());
@@ -779,10 +791,10 @@ function compareBody() {
   const ps = state.compare.map(find);
   return `<p class="lead">${productionNote()}</p><div class="table-scroll"><table class="compare-table"><thead><tr><th>${T("参数", "Specification", "Spesifikasi")}</th>${ps.map((p) => `<th>${p.code}</th>`).join("")}</tr></thead><tbody>${[
     [
-      T("制冰量", "Daily production", "Produksi harian"),
+      T("制冰量", "Daily production", "Kapasitas Produksi Es"),
       (p) => p.production + " kg / 24h",
     ],
-    [T("储冰量", "Storage", "Penyimpanan"), (p) => p.storage + " kg"],
+    [T("储冰量", "Storage", "Kapasitas Penampung Es"), (p) => p.storage + " kg"],
     [
       T("功率", "Power", "Daya"),
       (p) =>
@@ -790,7 +802,7 @@ function compareBody() {
           ? p.power + " W"
           : T("请咨询此型号", "Ask about this model", "Tanyakan model ini"),
     ],
-    [T("进水方式", "Inlet", "Air masuk"), inlet],
+    [T("进水方式", "Inlet", "Cara Pengisian Air"), inlet],
     [
       T("机器尺寸（mm）", "Dimensions (mm)", "Dimensi (mm)"),
       (p) =>
@@ -859,7 +871,7 @@ function drawModal() {
         "Katalog produk SOOCOOL",
       );
       wide = true;
-      body = `<p class="lead">${productionNote()}</p><div class="table-scroll"><table class="compare-table"><thead><tr>${[T("型号", "Model", "Model"), T("日产量", "Daily output", "Produksi harian"), T("储冰量", "Storage", "Penyimpanan"), T("功率", "Power", "Daya"), T("进水", "Inlet", "Air masuk")].map((n) => `<th>${n}</th>`).join("")}</tr></thead><tbody>${PRODUCTS.map((p) => `<tr><td><a href="${path("product", p.id)}">${p.code}</a></td><td>${p.production} kg / 24h</td><td>${p.storage} kg</td><td>${p.power ? p.power + " W" : "—"}</td><td>${inlet(p)}</td></tr>`).join("")}</tbody></table></div><p class="note mt16">${T("点击型号查看详细参数；更多电气与安装信息可向团队咨询。", "Select a model for detailed specifications; ask the team for additional electrical and installation information.", "Pilih model untuk detail; tanyakan informasi listrik serta pemasangan tambahan kepada tim.")}</p>`;
+      body = `<p class="lead">${productionNote()}</p><div class="table-scroll"><table class="compare-table"><thead><tr>${[T("型号", "Model", "Model"), T("日产量", "Daily output", "Kapasitas Produksi Es"), T("储冰量", "Storage", "Kapasitas Penampung Es"), T("功率", "Power", "Daya"), T("进水", "Inlet", "Cara Pengisian Air")].map((n) => `<th>${n}</th>`).join("")}</tr></thead><tbody>${PRODUCTS.map((p) => `<tr><td><a href="${path("product", p.id)}">${p.code}</a></td><td>${p.production} kg / 24h</td><td>${p.storage} kg</td><td>${p.power ? p.power + " W" : "—"}</td><td>${inlet(p)}</td></tr>`).join("")}</tbody></table></div><p class="note mt16">${T("点击型号查看详细参数；更多电气与安装信息可向团队咨询。", "Select a model for detailed specifications; ask the team for additional electrical and installation information.", "Pilih model untuk detail; tanyakan informasi listrik serta pemasangan tambahan kepada tim.")}</p>`;
       foot =
         btn(
           T("下载完整目录", "Download catalogue", "Unduh katalog"),
@@ -899,8 +911,8 @@ function drawModal() {
     case "legal":
       title =
         modal.id === "privacy"
-          ? T("隐私说明", "Privacy notice", "Privasi")
-          : T("使用条款", "Terms of use", "Ketentuan");
+          ? T("隐私说明", "Privacy notice", "Kebijakan Privasi")
+          : T("使用条款", "Terms of use", "Syarat dan Ketentuan");
       body = legal(modal.id);
       if (modal.back)
         foot = btn(
@@ -975,10 +987,10 @@ function csv() {
   const rows = [
     [
       T("型号", "Model", "Model"),
-      T("日产量 kg/24h", "Production kg/24h", "Produksi kg/24h"),
-      T("储冰量 kg", "Storage kg", "Penyimpanan kg"),
+      T("日产量 kg/24h", "Production kg/24h", "Kapasitas Produksi Es kg/24h"),
+      T("储冰量 kg", "Storage kg", "Kapasitas Penampung Es kg"),
       T("功率 W", "Power W", "Daya W"),
-      T("进水方式", "Inlet", "Air masuk"),
+      T("进水方式", "Inlet", "Cara Pengisian Air"),
       T("机器尺寸 mm", "Dimensions mm", "Dimensi mm"),
       T("电压", "Voltage", "Tegangan"),
     ],
